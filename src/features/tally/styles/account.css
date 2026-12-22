@@ -1,0 +1,35 @@
+.suruchi {
+  display: flow-root;
+  min-height: 100dvh;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+.suruchi nav a {
+  text-decoration: none;
+}
+.suruchi .account {
+  position: relative;
+}
+.suruchi .owner {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: inherit;
+}
+.suruchi .account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  padding: 8px;
+  box-shadow: 0 6px 20px #3124001c;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  z-index: 5;
+  width: 180px;
+}
+.suruchi .account-menu button {
+  width: 100%;
+  justify-content: start;
+  border: 0;
+}

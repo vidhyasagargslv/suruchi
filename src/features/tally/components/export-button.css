@@ -1,0 +1,41 @@
+.suruchi .title .switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.suruchi .title .tools .export {
+  flex: none;
+  inline-size: 96px;
+  block-size: 37px;
+  white-space: nowrap;
+}
+.suruchi .export:disabled {
+  opacity: 0.6;
+}
+.suruchi .download-note {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 6;
+  background: var(--surface);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 22px #31240024;
+}
+.suruchi .download-note a {
+  color: var(--accent-ink);
+  font-weight: bold;
+}
+.suruchi .download-note button {
+  padding: 4px;
+  border: none;
+}
+@media (max-width: 680px) {
+  .suruchi .title .tools .export {
+    inline-size: 36px;
+    block-size: 34px;
+  }
+}
+

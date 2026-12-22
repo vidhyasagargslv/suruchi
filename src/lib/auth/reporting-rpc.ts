@@ -13,10 +13,3 @@ export async function fetchReportingRpc(
   if (error) return { status: reportRpcStatus(error.code, status) };
   return { status: 200, data };
 }
-
-export async function hasReportingAccess(client: ReportingClient): Promise<boolean> {
-  const result = await fetchReportingRpc(client, "access");
-  if (result.status === 401 || result.status === 403) return false;
-  if (result.status === 200 && result.data === true) return true;
-  throw new Error("Reporting access is unavailable.");
-}

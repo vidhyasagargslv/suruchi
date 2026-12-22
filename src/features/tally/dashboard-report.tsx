@@ -3,125 +3,180 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { OverviewReportView } from "./analytics/overview-view";
+import { Notice } from "@/components/ui/feedback";
+import { AsOfBadge } from "@/features/tally/components/as-of-badge";
+import { PeriodControl } from "@/features/tally/components/period-control";
+import { ReportSkeleton } from "@/features/tally/components/report-skeleton";
 import { InvoiceReportView } from "./analytics/invoice-view";
-import { olderThanDay } from "./analytics/report-format";
-import type { OutstandingFilter, PeriodFilter } from "./contracts";
+import { OverviewReportView } from "./analytics/overview-view";
+import { exportInvoices, exportOutstanding, invoiceRows } from "./collections";
+import { ExportButton } from "./components/export-button";
+import type { PeriodFilter, OutstandingFilter } from "./contracts";
 import { parseOutstanding, parsePeriod } from "./filters";
+import { useReportMotion } from "./motion";
 import { OutstandingReportView } from "./outstanding/outstanding-view";
-import { ReportRequestError, useTallyReport } from "./query-provider";
-import styles from "./dashboard.module.css";
-
-type Screen = "overview" | "sales" | "purchases" | "receivables" | "payables";
-const titles: Record<Screen, string> = {
-  overview: "Dashboard", sales: "Sales invoices", purchases: "Purchase invoices",
-  receivables: "Receivables", payables: "Payables",
-};
+import { ReportRequestError, useBalances, useTallyReport } from "./query-provider";
+import { reports, type Screen } from "./reports";
+import { uniqueRows } from "./scroll-pages";
 
 function updateUrl(values: object) {
   const url = new URL(window.location.href);
   for (const [key, value] of Object.entries(values)) {
-    if (value === null || value === undefined || value === "") url.searchParams.delete(key);
+    if (value == null || value === "") url.searchParams.delete(key);
     else url.searchParams.set(key, String(value));
   }
   window.history.replaceState(null, "", url.pathname + url.search + url.hash);
 }
-
-function ReportFrame({ title, children, controls, refreshing, lastChecked, error, onRefresh }: {
-  title: string; children?: ReactNode; controls?: ReactNode;
-  refreshing: boolean; lastChecked: number; error: Error | null; onRefresh: () => void;
+function Frame({
+  kind,
+  children,
+  controls,
+  query,
+  period,
+}: {
+  kind: Screen;
+  children: ReactNode;
+  controls: ReactNode;
+  query: { isFetching: boolean; isPlaceholderData: boolean; error: Error | null; refetch: () => unknown };
+  period?: number;
 }) {
-  const denied = error instanceof ReportRequestError && (error.status === 401 || error.status === 403);
-  const loading = !error && !children;
+  const error = query.error;
+  const denied = error instanceof ReportRequestError && [401, 403].includes(error.status);
+  const ref = useReportMotion(kind, !!children && !denied, query.isPlaceholderData ? undefined : period);
   return (
-    <>
-      <header className={styles.toolbar}>
-        <div>
-          <h1>{title}</h1>
-          {lastChecked > 0 && !denied && <p className={styles.refreshTime}>Last checked {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(lastChecked)} IST</p>}
-        </div>
-        <div className={styles.actions}>
-          {!denied && controls}
-          <Button onClick={onRefresh} disabled={refreshing || denied}>{refreshing ? "Refreshing…" : "Refresh"}</Button>
-        </div>
-      </header>
-      {loading ? <p className={styles.message} role="status">Loading report…</p> : null}
-      {error ? (
-        <p className={styles.message} data-warning role="alert">
-          {error.message}{!denied && children ? " Showing the last successful report." : ""}
-          {error instanceof ReportRequestError && error.status === 401 && <> <Link href="/sign-in">Sign in again</Link>.</>}
-        </p>
-      ) : null}
+    <div ref={ref} aria-busy={query.isFetching}>
+      <div className="line title">
+        <h1>{reports[kind].title}</h1>
+        {!denied && controls}
+      </div>
+      {error && (
+        <Notice tone="error">
+          {error.message}
+          {error instanceof ReportRequestError && error.status === 401 ? (
+            <Link href="/sign-in">Sign in again</Link>
+          ) : (
+            <button onClick={() => query.refetch()}>Try again</button>
+          )}
+        </Notice>
+      )}
+      {!children && !error && <ReportSkeleton kind={kind} />}
       {!denied && children}
-    </>
+    </div>
   );
 }
-
-function PeriodControl({ value, onChange }: { value: PeriodFilter["period"]; onChange: (period: PeriodFilter["period"]) => void }) {
-  return (
-    <label>Period
-      <select value={value} onChange={(event) => onChange(parsePeriod({ period: event.currentTarget.value }).period)}>
-        <option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option>
-      </select>
-    </label>
-  );
-}
-
-function Overview() {
-  const search = useSearchParams();
-  const filters = parsePeriod(Object.fromEntries(search.entries()));
-  const query = useTallyReport("overview", { period: filters.period });
-  return (
-    <ReportFrame title={titles.overview} controls={<PeriodControl value={filters.period} onChange={(period) => updateUrl({ period })} />}
-      refreshing={query.isFetching} lastChecked={query.dataUpdatedAt} error={query.error} onRefresh={() => void query.refetch()}>
-      {query.data ? <OverviewReportView report={query.data} checkedAt={query.dataUpdatedAt} /> : null}
-    </ReportFrame>
-  );
-}
-
-function Invoices({ kind }: { kind: "sales" | "purchases" }) {
-  const search = useSearchParams();
-  const filters = parsePeriod(Object.fromEntries(search.entries()));
-  const query = useTallyReport(kind, filters);
+function Analytics({ kind }: { kind: "overview" | "sales" | "purchases" }) {
+  const params = useSearchParams();
+  const filters = parsePeriod({ rankBy: "item", ...Object.fromEntries(params.entries()), page: 1 });
+  const query = useTallyReport(kind, kind === "overview" ? { period: filters.period } : filters);
+  const data = query.data;
   function change(changes: Partial<PeriodFilter>) {
-    updateUrl({ ...(changes.period !== undefined || changes.bucket !== undefined ? { page: 1 } : {}),
-      ...(changes.period !== undefined ? { bucket: null } : {}), ...changes });
+    updateUrl({ invoices: null, page: null, ...(changes.period ? { bucket: null } : {}), ...changes });
   }
+  const tabs = <PeriodControl value={filters.period} onChange={(period) => change({ period })} />;
   return (
-    <ReportFrame title={titles[kind]} refreshing={query.isFetching}
-      lastChecked={query.dataUpdatedAt} error={query.error} onRefresh={() => void query.refetch()}>
-      {query.data ? <InvoiceReportView report={query.data} filters={filters} onFiltersChange={change} /> : <PeriodControl value={filters.period} onChange={(period) => change({ period })} />}
-    </ReportFrame>
+    <Frame
+      kind={kind}
+      query={query}
+      period={filters.period}
+      controls={
+        kind === "overview" ? (
+          <div className="flex overview-tools">
+            <AsOfBadge date={data?.through} />
+            {tabs}
+          </div>
+        ) : (
+          <div className="tools">
+            {tabs}
+            <ExportButton
+              key={JSON.stringify(filters)}
+              run={
+                data && "invoices" in data && !query.isPlaceholderData
+                  ? async (signal) =>
+                      exportInvoices(kind, data, await invoiceRows(kind, filters, data, signal))
+                  : undefined
+              }
+            />
+          </div>
+        )
+      }
+    >
+      {data ? (
+        "trends" in data ? (
+          <OverviewReportView period={filters.period} report={data} checkedAt={query.dataUpdatedAt} />
+        ) : (
+          <InvoiceReportView
+            report={data}
+            filters={filters}
+            onFiltersChange={change}
+            pending={query.isPlaceholderData}
+          />
+        )
+      ) : null}
+    </Frame>
   );
 }
-
 function Outstanding({ kind }: { kind: "receivables" | "payables" }) {
   const params = useSearchParams();
   const [search, setSearch] = useState("");
-  const filters = parseOutstanding({ ...Object.fromEntries(params.entries()), search });
-  const query = useTallyReport(kind, filters);
+  const filters = parseOutstanding({ ...Object.fromEntries(params.entries()), search, page: 1, billPage: 1 });
+  const query = useBalances(kind, { ...filters, party: null });
+  const data = query.data?.pages[0];
   function change(changes: Partial<OutstandingFilter>) {
     const { search: nextSearch, ...urlFilters } = changes;
-    const resets = nextSearch !== undefined || changes.age !== undefined || changes.sort !== undefined || changes.order !== undefined;
+    const resets =
+      nextSearch !== undefined ||
+      changes.age !== undefined ||
+      changes.sort !== undefined ||
+      changes.order !== undefined;
     if (nextSearch !== undefined) setSearch(nextSearch);
-    updateUrl({ ...(resets ? { page: 1, billPage: 1, party: null } : {}),
-      ...(changes.party !== undefined ? { billPage: 1 } : {}), ...urlFilters });
+    updateUrl({
+      page: null,
+      billPage: null,
+      ...(resets ? { party: null } : {}),
+      ...urlFilters,
+    });
   }
   return (
-    <ReportFrame title={titles[kind]} refreshing={query.isFetching}
-      lastChecked={query.dataUpdatedAt} error={query.error} onRefresh={() => void query.refetch()}>
-      {query.data ? <>
-        {olderThanDay(query.data.status.capturedAt, query.dataUpdatedAt) &&
-          <p className={styles.message} data-warning role="status">This Tally snapshot is more than 24 hours old.</p>}
-        <OutstandingReportView report={query.data} filters={filters} onFiltersChange={change} />
-      </> : null}
-    </ReportFrame>
+    <Frame
+      kind={kind}
+      query={query}
+      controls={
+        <div className="tools">
+          <AsOfBadge date={data?.status.asOfDate} />
+          <ExportButton
+            key={JSON.stringify(filters)}
+            run={
+              data && !query.isPlaceholderData
+                ? (signal) => exportOutstanding(kind, filters, data, signal)
+                : undefined
+            }
+          />
+        </div>
+      }
+    >
+      {data && query.data ? (
+        <OutstandingReportView
+          continuation={query}
+          report={{
+            ...data,
+            parties: uniqueRows(
+              query.data.pages.flatMap((page) => page.parties),
+              (p) => p.key,
+            ),
+          }}
+          filters={filters}
+          onFiltersChange={change}
+          pending={query.isPlaceholderData}
+          checkedAt={query.dataUpdatedAt}
+        />
+      ) : null}
+    </Frame>
   );
 }
-
 export function DashboardReport({ kind }: { kind: Screen }) {
-  if (kind === "overview") return <Overview />;
-  if (kind === "sales" || kind === "purchases") return <Invoices key={kind} kind={kind} />;
-  return <Outstanding key={kind} kind={kind} />;
+  return kind === "receivables" || kind === "payables" ? (
+    <Outstanding key={kind} kind={kind} />
+  ) : (
+    <Analytics key={kind} kind={kind} />
+  );
 }

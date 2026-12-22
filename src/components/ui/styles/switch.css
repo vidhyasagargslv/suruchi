@@ -1,0 +1,19 @@
+.suruchi .switch {
+  display: flex;
+  padding: 3px;
+  background: var(--surface-subtle);
+  border-radius: 10px;
+  gap: 2px;
+}
+.suruchi .switch button {
+  padding: 6px 10px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 12px;
+  border-radius: 8px;
+}
+.suruchi .switch button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: bold;
+}

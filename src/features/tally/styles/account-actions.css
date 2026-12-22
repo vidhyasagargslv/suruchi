@@ -1,0 +1,13 @@
+.suruchi .account .owner b {
+  max-width: min(28vw, 16rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suruchi .account-menu .sign-out,
+.suruchi .account-menu .sign-out:hover {
+  color: var(--negative);
+}
+.suruchi .account-menu .sign-out:hover,
+.suruchi .account-menu .sign-out:focus-visible {
+  background: var(--negative-soft);
+}

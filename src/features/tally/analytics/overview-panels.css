@@ -1,0 +1,236 @@
+.suruchi .homeBox > .line {
+  flex-wrap: wrap;
+}
+.suruchi .homeBox .switch {
+  margin: 16px 0 5px;
+}
+.suruchi .homeBox .switch button {
+  flex: 1;
+}
+.suruchi .topParty {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 1px;
+  text-align: left;
+}
+.suruchi .topParty:last-child {
+  border: 0;
+}
+.suruchi .topParty b {
+  white-space: nowrap;
+}
+.suruchi .topParty .name {
+  font-size: 13px;
+}
+.suruchi .topParty .who {
+  flex: 1;
+}
+.suruchi .compare {
+  display: flex;
+  gap: clamp(8px, 2vw, 35px);
+  margin: 18px 0 8px;
+}
+.suruchi .compare small {
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.suruchi .compare b {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.suruchi .plot {
+  display: flex;
+  flex: 1;
+  min-height: 178px;
+  align-items: stretch;
+  gap: 2px;
+  background: repeating-linear-gradient(to top, var(--chart-grid) 0 1px, transparent 1px 25%);
+  margin-top: 16px;
+}
+.suruchi .pair {
+  flex: 1;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 0 2%;
+  background: transparent;
+  border: none;
+  border-radius: 7px 7px 0 0;
+  min-width: 0;
+}
+.suruchi .plot .pair:is(:hover, :focus-visible, .active) {
+  background: transparent;
+}
+.suruchi .plot .pair:is(:focus-visible, .active) i {
+  background-color: var(--accent-hover);
+  box-shadow:
+    inset 0 2px 0 #ffca68,
+    0 0 0 2px #efa93620;
+  border-radius: 8px 8px 2px 2px;
+}
+.suruchi .plot .pair:is(:focus-visible, .active) i + i {
+  background-color: var(--for-light, #386354) var(--for-dark, #a5e6d0);
+  box-shadow:
+    inset 0 2px 0 #75998d,
+    0 0 0 2px #53675e20;
+}
+.suruchi .pair i {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  max-width: 30px;
+  border-radius: 5px 5px 0 0;
+  background: var(--accent);
+}
+.suruchi .pair i + i {
+  background: var(--chart-2);
+}
+.suruchi .ticks {
+  display: flex;
+  gap: 2px;
+  margin-top: 9px;
+}
+.suruchi .ticks span {
+  flex: 1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.suruchi .homeBox .plain {
+  font-size: 12px;
+  gap: 3px;
+}
+.suruchi button.view-all {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  gap: 4px;
+  white-space: nowrap;
+}
+.suruchi .view-all svg {
+  width: 14px;
+  height: 14px;
+}
+.suruchi button.view-all:is(:hover, :focus-visible) {
+  background: var(--row-hover);
+  color: var(--text);
+}
+@media (max-width: 1150px) {
+  .suruchi .cards {
+    gap: 8px;
+  }
+  .suruchi .card {
+    padding: 14px 10px;
+  }
+  .suruchi .card .flex {
+    font-size: 13px;
+  }
+  .suruchi .homeBox {
+    padding: 15px;
+  }
+  .suruchi .homeGrid {
+    gap: 12px;
+  }
+}
+@media (max-width: 1050px) {
+  .suruchi nav :is(button, a).homeLink {
+    margin: 0;
+  }
+}
+@media (max-width: 900px) {
+  .suruchi .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .suruchi .homeGrid {
+    grid-template-columns: 1fr;
+  }
+  .suruchi .card {
+    padding: 16px;
+  }
+  .suruchi .card strong {
+    font-size: 25px;
+  }
+  .suruchi nav :is(button, a) {
+    font-size: 12px;
+    gap: 5px;
+    padding: 8px 6px;
+  }
+}
+@media (max-width: 760px) {
+  .suruchi nav :is(button, a) svg {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .suruchi nav :is(button, a) svg {
+    display: block;
+  }
+  .suruchi nav :is(button, a) {
+    font-size: clamp(9px, 2.85vw, 12px);
+    padding: 7px 1px;
+  }
+  .suruchi .homeGrid {
+    margin: 14px 0;
+  }
+  .suruchi .card {
+    padding: 13px 10px;
+  }
+  .suruchi .card .flex {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .suruchi .card .flex svg {
+    width: 14px;
+  }
+  .suruchi .card strong {
+    font-size: clamp(17px, 5.15vw, 24px);
+    margin: 10px 0 5px;
+  }
+  .suruchi .card small {
+    font-size: 11px;
+  }
+  .suruchi .card .when {
+    font-size: 10px;
+  }
+  .suruchi .homeBox {
+    padding: 14px 11px;
+  }
+  .suruchi .plot {
+    min-height: 145px;
+  }
+  .suruchi .ticks span {
+    font-size: 10px;
+  }
+  .suruchi .compare {
+    justify-content: space-between;
+  }
+  .suruchi .compare b {
+    font-size: 16px;
+  }
+  .suruchi .pair {
+    padding: 0 1.25%;
+  }
+  .suruchi .homeBox h2 {
+    font-size: 16px;
+  }
+  .suruchi .homeBox .plain {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .suruchi .card .flex svg {
+    display: none;
+  }
+  .suruchi .card .line > svg {
+    width: 11px;
+  }
+  .suruchi .ticks span {
+    font-size: 9px;
+  }
+}

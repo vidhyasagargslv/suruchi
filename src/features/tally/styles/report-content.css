@@ -1,0 +1,69 @@
+@media (min-width: 851px) {
+  .suruchi #balances .panel {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}
+.suruchi button:disabled {
+  cursor: default;
+}
+.suruchi .skip {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 6;
+  padding: 10px;
+  background: var(--surface);
+}
+.suruchi .skip:focus {
+  top: 12px;
+}
+.suruchi .item {
+  text-align: left;
+  border-radius: 0;
+}
+.suruchi .mat,
+.suruchi .who,
+.suruchi .big,
+.suruchi .stat b,
+.suruchi .amt,
+.suruchi .card strong,
+.suruchi .extra,
+.suruchi summary,
+.suruchi .ring b,
+.suruchi .compare b,
+.suruchi .item {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.suruchi #purchasePair .mat {
+  height: auto;
+  min-height: 63px;
+}
+.suruchi .stat,
+.suruchi .lower > div,
+.suruchi .title .tools,
+.suruchi .search,
+.suruchi .search input {
+  min-width: 0;
+}
+.suruchi .chart button {
+  min-height: 3px;
+}
+.suruchi .chart button[data-empty],
+.suruchi .chart button[data-empty]:hover {
+  background: var(--chart-track);
+}
+.suruchi .panel.pop {
+  width: 100%;
+  margin: auto 0 0;
+  border-radius: 18px 18px 0 0;
+}
+
+body:has(.suruchi dialog[open]) {
+  overflow: hidden;
+}
+.suruchi .title .tools > button {
+  margin-left: 6px;
+}

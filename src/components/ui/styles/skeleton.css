@@ -1,0 +1,65 @@
+.suruchi .skeleton-block {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--border);
+}
+.suruchi .skeleton-metric {
+  display: grid;
+  gap: 12px;
+  padding: 4px 8%;
+}
+.suruchi .skeleton-metric > :first-child {
+  width: 52%;
+}
+.suruchi .skeleton-metric > :nth-child(2) {
+  width: 84%;
+  height: 28px;
+}
+.suruchi .skeleton-metric > :last-child {
+  width: 65%;
+}
+.suruchi .skeleton-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+}
+.suruchi .skeleton-row + .skeleton-row {
+  border-top: 1px solid var(--line);
+}
+.suruchi .skeleton-row > :first-child {
+  width: 44%;
+}
+.suruchi .skeleton-row:nth-child(even) > :first-child {
+  width: 32%;
+}
+.suruchi .skeleton-row > :last-child {
+  width: 22%;
+}
+.suruchi .skeleton-meter {
+  margin: 24px 0 40px;
+}
+.suruchi .skeleton-meter > span {
+  height: 29px;
+}
+.suruchi .skeleton-plot > span {
+  margin-top: 24px;
+  height: clamp(160px, 22vw, 264px);
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suruchi .skeleton-block {
+    animation: suruchi-pulse 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes suruchi-pulse {
+  to {
+    opacity: 0.48;
+  }
+}
+.suruchi .skeleton-block.date-placeholder {
+  width: 142px;
+  height: 28px;
+  border-radius: 999px;
+}

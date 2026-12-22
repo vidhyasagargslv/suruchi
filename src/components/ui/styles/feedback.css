@@ -1,0 +1,22 @@
+.suruchi .notice {
+  margin: 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.suruchi .scroll-trigger[data-automatic]:not(:focus) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.suruchi .scroll-trigger {
+  display: flex;
+  margin: 12px auto;
+}

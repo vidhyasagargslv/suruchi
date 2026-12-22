@@ -1,0 +1,93 @@
+.suruchi .plot .pair i,
+.suruchi .chart button {
+  transform-origin: center bottom;
+}
+.suruchi .plot {
+  position: relative;
+}
+.suruchi .report .bar i,
+.suruchi #purchasePair .share em {
+  transform-origin: left center;
+}
+/* Keep the real, formatted amount in the layout and accessibility tree. */
+.suruchi [data-counting] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+}
+.suruchi [data-counting]::after {
+  white-space: nowrap;
+  content: attr(data-counting) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-text-fill-color: currentColor;
+}
+.suruchi .compare b,
+.suruchi .amt b {
+  display: inline-block;
+}
+.suruchi button.card:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--surface) 65%, var(--row-hover));
+  border-color: color-mix(in srgb, var(--border) 60%, var(--muted) 40%);
+  box-shadow: 0 3px 10px #2538330c;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .suruchi button.card:hover {
+    transform: translateY(-1px);
+  }
+}
+.suruchi .chart {
+  position: relative;
+}
+.suruchi .chart::after {
+  content: attr(data-hint) / "";
+  position: absolute;
+  pointer-events: none;
+  left: clamp(min(96px, 50%), var(--tip-x, 50%), max(50%, 100% - 96px));
+  bottom: calc(var(--tip-height, 0%) + 7px);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  font: 12px SuruchiDM;
+  white-space: nowrap;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  color: var(--text);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #5c41141a;
+}
+.suruchi .chart[data-hint]::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.suruchi #purchasePair .ring {
+  position: relative;
+}
+.suruchi #purchasePair .ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--ring-veil) 0 var(--from, 0%),
+    transparent var(--from, 0%) var(--to, 100%),
+    var(--ring-veil) var(--to, 100%) 100%
+  );
+  opacity: 0;
+}
+.suruchi #purchasePair .ring.tracking::before {
+  opacity: 1;
+}
+.suruchi #purchasePair .ring div {
+  position: relative;
+}
+.suruchi #purchasePair .ring.tracking small {
+  letter-spacing: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  margin: 0 auto 3px;
+  max-width: 94%;
+}
+.suruchi #purchasePair .ring.tracking b {
+  color: var(--text);
+}

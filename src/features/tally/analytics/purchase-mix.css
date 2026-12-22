@@ -1,0 +1,237 @@
+.suruchi #purchasePair .tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  width: fit-content;
+}
+.suruchi #purchasePair .tabs button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.suruchi #purchasePair .tabs button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: bold;
+}
+.suruchi #purchasePair {
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.suruchi #purchasePair article {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 0 20px 8px;
+  min-width: 0;
+  box-shadow: 0 3px 8px #63451605;
+}
+.suruchi #purchasePair .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 73px;
+}
+.suruchi #purchasePair .top h2 {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.suruchi #purchasePair .top button,
+.suruchi #purchasePair .tabs button {
+  font-size: 12px;
+  padding: 7px 11px;
+}
+.suruchi #purchasePair small,
+.suruchi #purchasePair .note {
+  display: block;
+  font-size: 12px;
+  margin: 3px 0 0;
+  color: var(--muted);
+}
+.suruchi #purchasePair .mat,
+.suruchi #purchasePair .columns {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0 6px;
+}
+.suruchi #purchasePair .mat {
+  height: 63px;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  justify-content: normal;
+}
+.suruchi #purchasePair .mat:last-child,
+.suruchi #purchasePair article details:last-child {
+  border-bottom: 0;
+}
+.suruchi #purchasePair .columns {
+  background: var(--surface-subtle);
+  border-radius: 7px;
+  height: 32px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.suruchi #purchasePair .mat > :last-child,
+.suruchi #purchasePair .columns > :last-child {
+  text-align: right;
+}
+.suruchi #purchasePair .share {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.suruchi #purchasePair .share i {
+  flex: 1;
+  background: var(--chart-track);
+  border-radius: 6px;
+  height: 7px;
+  overflow: hidden;
+}
+.suruchi #purchasePair .share em {
+  display: block;
+  background: #eaa42b;
+  height: 100%;
+  border-radius: 6px;
+}
+.suruchi #purchasePair details {
+  padding: 0;
+}
+.suruchi #purchasePair summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 82px;
+  font-size: 14px;
+}
+.suruchi #purchasePair summary > span:nth-child(2) {
+  flex: 1;
+}
+.suruchi #purchasePair summary .status {
+  color: var(--accent-ink);
+}
+.suruchi #purchasePair summary .settled {
+  color: var(--positive);
+}
+.suruchi #purchasePair summary svg {
+  color: var(--muted);
+  width: 14px;
+}
+.suruchi #purchasePair details:first-of-type {
+  border-top: 1px solid var(--line);
+}
+.suruchi #purchasePair .extra {
+  background: var(--surface-subtle);
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  line-height: 1.8;
+}
+.suruchi #purchasePair .mix {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+.suruchi #purchasePair .ring {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 96%;
+  max-width: 224px;
+  margin: auto;
+}
+.suruchi #purchasePair .ring div {
+  width: 75%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-size: clamp(15px, 1.45vw, 23px);
+  letter-spacing: -0.04em;
+}
+.suruchi #purchasePair .mix .mat {
+  grid-template-columns: 10px 1fr auto;
+  gap: 10px;
+  font-size: 13px;
+}
+.suruchi #purchasePair .swatch {
+  height: 10px;
+  border-radius: 50%;
+  width: 10px;
+}
+@media (max-width: 1160px) {
+  .suruchi #purchasePair {
+    grid-template-columns: 1fr;
+  }
+  .suruchi #purchasePair summary {
+    min-height: 65px;
+  }
+  .suruchi #purchasePair .ring div {
+    font-size: 20px;
+  }
+}
+@media (max-width: 640px) {
+  .suruchi #purchasePair article {
+    padding: 0 9px 8px;
+  }
+  .suruchi #purchasePair .top h2 {
+    font-size: 15px;
+  }
+  .suruchi #purchasePair .top button {
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+  .suruchi #purchasePair .mat,
+  .suruchi #purchasePair .columns {
+    grid-template-columns: 1fr 47px 83px;
+    gap: 3px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .suruchi #purchasePair .share i {
+    display: none;
+  }
+  .suruchi #purchasePair .mix {
+    display: block;
+  }
+  .suruchi #purchasePair .ring {
+    width: 155px;
+    margin-bottom: 10px;
+  }
+  .suruchi #purchasePair .ring div {
+    font-size: 16px;
+  }
+  .suruchi #purchasePair small {
+    font-size: 10px;
+  }
+  .suruchi #purchasePair summary {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .suruchi #purchasePair .avatar {
+    display: none;
+  }
+  .suruchi #purchasePair .top {
+    flex-wrap: wrap;
+    padding: 9px 0;
+  }
+}

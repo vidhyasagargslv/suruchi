@@ -1,119 +1,191 @@
-"use client";
-
-import { useId, useRef, useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { EmptyState } from "@/components/ui/empty-state";
-import { StatusBadge } from "@/components/ui/status-badge";
-import type { OutstandingReport } from "../contracts";
-import { businessDate, dueLabel, outstandingAmount } from "./format";
-import { ReportPagination } from "./pagination";
-import styles from "./outstanding.module.css";
+import { OverdueStatus } from "../components/overdue-status";
+import { RowSkeleton } from "@/components/ui/skeleton";
+import { useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { MoreRows } from "@/components/ui/infinite-list";
+import { uniqueRows } from "../scroll-pages";
+import { useBalances } from "../query-provider";
+import { allBills } from "../collections";
+import type { OutstandingFilter, OutstandingReport } from "../contracts";
+import { Avatar } from "@/components/ui/avatar";
+import { Modal } from "@/components/ui/modal";
+import { money } from "@/features/tally/format";
+import { Icon } from "@/components/ui/icon";
+import { businessDate, dueLabel } from "./format";
+type Props = {
+  party: string;
+  report: OutstandingReport;
+  filters: OutstandingFilter;
+  pending: boolean;
+  change: (changes: Partial<OutstandingFilter>) => void;
+};
 
-type Selection = NonNullable<OutstandingReport["selected"]>;
-
-function CopyDraft({ example }: { example: string }) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  const fieldId = useId();
-  const [status, setStatus] = useState("");
-
-  async function copy() {
-    if (!field.current) return;
-    try {
-      await navigator.clipboard.writeText(field.current.value);
-      setStatus("Draft copied. Nothing was sent.");
-    } catch {
-      field.current.focus();
-      field.current.select();
-      setStatus("Automatic copy was unavailable. Copy the selected text manually.");
-    }
-  }
-
-  return (
-    <div>
-      <label htmlFor={fieldId}>Editable draft</label>
-      <textarea id={fieldId} className={styles.draft} ref={field} defaultValue={example} onChange={() => setStatus("")} />
-      <Button variant="primary" onClick={() => { void copy(); }}>Copy draft</Button>
-      <p className={styles.muted} role="status">{status}</p>
-    </div>
-  );
-}
-
-export function PartyDrilldown({
-  selection, side, currency, asOfDate, billPage, onBillPageChange, onClose,
+function Draft({
+  report,
+  filters,
+  party,
+  onClose,
 }: {
-  selection: Selection;
-  side: OutstandingReport["side"];
-  currency: string;
-  asOfDate: string | null;
-  billPage: number;
-  onBillPageChange: (next: number) => void;
+  report: OutstandingReport;
+  filters: OutstandingFilter;
+  party: string;
   onClose: () => void;
 }) {
-  const { party, bills, totalBills, billPageSize } = selection;
-  const money = (value: string) => outstandingAmount(value, currency);
-  const payable = side === "payable";
-  const draftTitle = payable ? "Payables summary draft" : "Receivables reminder draft";
-  const draft = [
-    payable ? `Outstanding balances for ${party.name}` : `Hello ${party.name},`,
-    ...(asOfDate ? [`Based on Suruchi’s outstanding report as of ${businessDate(asOfDate)}:`] : ["Based on Suruchi’s outstanding report:"]),
-    "",
-    ...bills.map((bill) => `${bill.reference} · ${money(bill.pending)} pending · ${bill.dueDate ? `due ${businessDate(bill.dueDate)}` : "due date not recorded"}`),
-    "",
-    `These are ${bills.length} listed bill${bills.length === 1 ? "" : "s"} on page ${billPage}. Total pending across ${totalBills} matching bill${totalBills === 1 ? "" : "s"}: ${money(party.pending)}.`,
-    ...(payable ? [] : ["Please confirm the expected payment date, or share the payment details if you have already paid. Thank you."]),
-  ].join("\n");
-
+  const pay = report.side === "payable";
+  const area = useRef<HTMLTextAreaElement>(null);
+  const [message, setMessage] = useState("Copy text");
+  const draft = useQuery({
+    queryKey: ["draft", report.side, party, filters, report.status.capturedAt],
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const bills = await allBills(pay ? "payables" : "receivables", filters, party, signal);
+      const p = report.selected?.party;
+      if (!p || bills.length !== p.billCount) throw new Error("Refresh balances before drafting.");
+      return (
+        (pay
+          ? "Suruchi payments to " + p.name
+          : "Hello " + p.name + ",\nOur records at Suruchi show the following open invoices") +
+        " as of " +
+        businessDate(report.status.asOfDate) +
+        ":\n\n" +
+        bills
+          .map(
+            (b) =>
+              b.reference + " · " + money(b.pending, report.currency) + " · due " + businessDate(b.dueDate),
+          )
+          .join("\n") +
+        "\n\nTotal listed: " +
+        money(p.pending, report.currency) +
+        (pay
+          ? ""
+          : "\nPlease confirm the expected payment date or share payment details if already settled. Thank you.")
+      );
+    },
+  });
+  async function copy() {
+    const field = area.current;
+    if (!field) return;
+    field.select();
+    try {
+      await navigator.clipboard.writeText(field.value);
+      setMessage("Copied");
+    } catch {
+      setMessage("Select and copy the text above");
+    }
+  }
   return (
-    <section id="outstanding-party-details" className={styles.partyPanel} aria-labelledby="outstanding-party-title">
-      <div className={styles.panelHeading}>
-        <div className={styles.partyName}>
-          <Avatar name={party.name} />
-          <div>
-            <h2 id="outstanding-party-title">{party.name}</h2>
-            <p className={styles.supporting}>{totalBills} matching open bill{totalBills === 1 ? "" : "s"}</p>
-          </div>
-        </div>
-        <Button size="small" variant="ghost" onClick={onClose}>Close bills</Button>
-      </div>
-      <dl className={styles.panelTotal}>
-        <dt>Matching pending balance</dt>
-        <dd>{money(party.pending)}</dd>
-      </dl>
-      {bills.length ? (
-        <div className={styles.tableScroll} role="region" aria-label="Open bills, scroll to see all columns" tabIndex={0}>
-          <table aria-label="Open bills" className={`${styles.table} ${styles.bills}`}>
-            <thead><tr><th scope="col">Bill</th><th scope="col">Due date</th><th scope="col" className={styles.amount}>Pending</th></tr></thead>
-            <tbody>
-              {bills.map((bill) => (
-                <tr key={bill.key}>
-                  <th scope="row">
-                    {bill.reference}
-                    <div className={styles.muted}>{businessDate(bill.date)}</div>
-                  </th>
-                  <td>
-                    {bill.dueDate && <div>{businessDate(bill.dueDate)}</div>}
-                    <StatusBadge tone={(bill.daysPastDue ?? 0) > 0 ? "negative" : bill.dueDate ? "neutral" : "warning"}>
-                      {dueLabel(bill.dueDate, asOfDate ?? "", bill.daysPastDue)}
-                    </StatusBadge>
-                  </td>
-                  <td className={styles.amount}>{money(bill.pending)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : <EmptyState title="No open bills on this page" />}
-      <ReportPagination label="Bill pages" page={billPage} pageSize={billPageSize} total={totalBills} onChange={onBillPageChange} />
-      {bills.length > 0 && (
-        <div className={styles.partyActions}>
-          <Dialog title={draftTitle} trigger={draftTitle}>
-            <p className={styles.supporting}>Includes the bills on this page only. Review the text before copying. Nothing is sent.</p>
-            <CopyDraft key={`${party.key}:${billPage}:${bills.map((bill) => bill.key).join(",")}`} example={draft} />
-          </Dialog>
-        </div>
+    <Modal title={pay ? "Payment summary" : "Reminder draft"} onClose={onClose}>
+      {draft.isError ? (
+        <p role="alert">
+          Could not prepare the draft. <button onClick={() => draft.refetch()}>Try again</button>
+        </p>
+      ) : draft.data ? (
+        <>
+          <textarea
+            ref={area}
+            aria-label="Editable message"
+            defaultValue={draft.data}
+            onChange={() => setMessage("Copy text")}
+          />
+          <button className="wide dark" onClick={copy} aria-live="polite">
+            {message}
+          </button>
+        </>
+      ) : (
+        <RowSkeleton label="Preparing draft" />
       )}
-    </section>
+    </Modal>
+  );
+}
+export function PartyDrilldown({ party, report, filters, pending, change }: Props) {
+  const pay = report.side === "payable";
+  const [draft, setDraft] = useState(false);
+  const query = useBalances(pay ? "payables" : "receivables", { ...filters, party }, !pending);
+  const data = query.data?.pages[0];
+  const selected = data?.selected;
+  if (pending || query.isPending) return <RowSkeleton label="Loading bills" />;
+  if (query.isError && !query.isFetchNextPageError)
+    return <button onClick={() => query.refetch()}>Retry loading bills</button>;
+  if (!data || !selected || selected.party.key !== party)
+    return (
+      <p>
+        No matching bills. <button onClick={() => change({ party: null })}>Reset selection</button>
+      </p>
+    );
+  const p = selected.party,
+    amount = (v: string) => money(v, data.currency);
+  return (
+    <>
+      <div className="box">
+        <div className="who">
+          <Avatar
+            name={p.name}
+            index={Math.max(
+              0,
+              report.parties.findIndex((x) => x.key === party),
+            )}
+          />
+          <b>{p.name}</b>
+        </div>
+        <hr />
+        <small>
+          {filters.age !== "all" || filters.search
+            ? "Filtered balance"
+            : pay
+              ? "You owe this supplier"
+              : "This customer owes you"}
+        </small>
+        <div className="amt">
+          <b>{amount(p.pending)}</b>
+        </div>
+        <OverdueStatus value={p.overdue} currency={data.currency} variant="detail" />
+        <hr />
+        {uniqueRows(query.data?.pages.flatMap((page) => page.selected?.bills ?? []) ?? [], (b) => b.key).map(
+          (b) => (
+            <details key={b.key}>
+              <summary className="line">
+                <span>
+                  {b.reference}
+                  <small>{businessDate(b.date)}</small>
+                </span>
+                <span className="flex">
+                  <span className="right">
+                    <b>{amount(b.pending)}</b>
+                    <small className={Number(b.daysPastDue) > 0 ? "red" : "green"}>
+                      {dueLabel(b.dueDate, data.status.asOfDate ?? "", b.daysPastDue)}
+                    </small>
+                  </span>
+                  <Icon name="next" />
+                </span>
+              </summary>
+              <div className="breakdown">
+                <div className="bill-item">
+                  <b>{b.reference}</b>
+                  <div className="bill-due">
+                    <small>Due date</small>
+                    {businessDate(b.dueDate)}
+                  </div>
+                </div>
+                <div className="bill-totals">
+                  <div className="remaining">
+                    <span className="bill-label">Balance</span>
+                    <b className="bill-value">{amount(b.pending)}</b>
+                  </div>
+                </div>
+              </div>
+            </details>
+          ),
+        )}
+        <MoreRows query={query} />
+      </div>
+      <Button variant="dark" className="wide" onClick={() => setDraft(true)}>
+        <Icon name="copy" />
+        {pay ? "Payment summary" : "Draft reminder"}
+      </Button>
+      {draft && <Draft party={party} report={data} filters={filters} onClose={() => setDraft(false)} />}
+    </>
   );
 }

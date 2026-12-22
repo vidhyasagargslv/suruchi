@@ -1,25 +1,34 @@
-# Suruchi design system
+# Suruchi component library
 
-The component gallery at `/components` is the reference for variants and sample states. Screens should reuse these tokens and components rather than define their own palette.
+Run `npm run dev` and open [the gallery](http://localhost:3000/components). It uses local examples. The production route returns 404.
 
-## Theme
+## Where components live
 
-- **System** follows the operating system. **Light** and **Dark** override it for the current browser. The choice is local, not tied to an account.
-- Set colors by purpose: `--background` for the page, `--surface` for cards, `--surface-subtle` for nested content, `--text` and `--muted` for copy, and `--border` and `--control-border` for separation and controls.
-- Pair status text with its soft background (`--positive` and `--positive-soft`, for example). Never use color alone to communicate a status. Chart series use the themed `--chart-*` palette along with text labels and an accessible data representation.
-- Use the shared focus ring, radius, and spacing tokens. Typography is DM Sans; financial figures use tabular numerals.
+| Location | Responsibility |
+| --- | --- |
+| `src/components/ui` | Buttons, fields, search, dropdowns, tabs, avatars, icons, feedback, stats, row loading, lists, dialogs and modal motion |
+| `src/components/brand.tsx`, `theme`, `motion` | Brand mark, theme controls and animation provider |
+| `src/features/tally/components` | Reporting period, snapshot date, overdue status, report summary, loading layouts, CSV export and ghee animation |
+| `src/features/tally/analytics` | Interactive charts, rankings, invoice presentation and query hooks |
+| `src/features/tally/outstanding` | Aging breakdown, balance filtering and party details |
+| `src/app/components` | Development gallery and local fixtures |
 
-## Motion
+Keep shared UI independent of Tally data, routes and authentication. Pass formatted values and callbacks into controls. Keep one-off compositions with their consumers. Add a live example to the gallery when adding a reusable control.
 
-- Wrap animated route groups in `MotionProvider`. Use `Reveal` for a short one-time fade and lift after a component first enters view; keep important content visible before hydration.
-- Use numeric values and a serializable format preset for opt-in metric count-ups. Animate KPI figures, not every cell or chart label.
-- Use the shared `Button` for native press behavior and light visual feedback. Keep animation out of keyboard focus management, filtering, and data updates.
-- Reduced motion renders the final state without count-ups or slide animations. Components must remain functional if animation is disabled.
+## Rendering and interaction
 
-No Supabase or dashboard state is needed to use these components.
+- The dashboard and preview route use the scoped `.suruchi` styles. `src/features/tally/suruchi.css` is the ordered import list. Keep the responsive rules and motion overrides in cascade order. The sign-in controls use CSS Modules independently.
+- Use `Dropdown` for one choice and `Tabs` for visible choices. Give each a descriptive label. `PeriodControl` uses the reporting periods from the Tally contract.
+- Keep animated controls inside `MotionProvider`. Preserve each tab group's layout ID, reserved bold label width and reduced-motion behavior.
+- Mount `Modal` while open. The component handles native focus management, Escape, backdrop clicks and exit timing. Provide a title and an onClose callback. Use the sheet variant for mobile bill details.
+- Keep report requests in containers. For example, `InvoiceDetails` starts the query on expansion. `InvoiceDisclosure` and `InvoiceLines` render either real data or gallery fixtures.
+- Use the shared money and compact date formatters in `src/features/tally/format.ts`. Keep decimal values as strings until display.
 
-### Dialogs
+## Visual regression checks
 
-- The modal grows in from 93% scale with at most 20px of travel toward its trigger, then reverses on close. The side drawer and mobile sheet use 98% scale and 28px of travel from their edge.
-- The entry spring uses stiffness **430**, damping **37**, and mass **0.82**. Exit uses **520**, **43**, and **0.8** for a slightly quicker settle without a visible bounce. Opacity and the backdrop fade separately.
-- Keep the native dialog open until the exit finishes so background content stays inert. Escape and the close button use the same exit, then restore trigger focus. Reduced motion closes immediately.
+Run in light and dark mode at 320, 390, 768 and 1280 CSS pixels.
+
+- On Dashboard, compare the chart legend with both bar colors. Hover or focus a pair and check the active navigation highlight.
+- On Receivables and Payables, check the entire search placeholder, long party names, the sort arrow and both amounts. At 320 pixels the filters should stack.
+- On Sales, check that a long invoice number wraps beside the amount. Expand and collapse the row.
+- On the development modal test page, check for horizontal scrolling. Open the invoice list, press Escape and verify focus returns to the opener.

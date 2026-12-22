@@ -1,0 +1,144 @@
+.suruchi dialog {
+  background: var(--surface);
+  color: var(--text);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(540px, calc(100% - 24px));
+  max-height: min(90dvh, 800px, calc(100dvh - 32px));
+  overflow: hidden;
+  box-shadow: 0 20px 64px #100c042e;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 0;
+}
+.suruchi dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.suruchi dialog::backdrop {
+  background: var(--overlay);
+}
+.suruchi .modal-heading {
+  flex: none;
+  max-height: 45dvh;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 22px 18px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  background: var(--surface-subtle);
+}
+.suruchi .modal-heading h2 {
+  font-size: clamp(19px, 4vw, 23px);
+  line-height: 1.25;
+}
+.suruchi .modal-heading button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+}
+.suruchi .modal-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.suruchi .modal-subtitle strong {
+  font-size: 16px;
+  color: var(--accent-ink);
+}
+.suruchi .modal-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 22px;
+  overflow-wrap: anywhere;
+}
+.suruchi :is(.modal-heading, .modal-body) {
+  overscroll-behavior: contain;
+  --scroll-thumb: color-mix(in srgb, var(--muted) 50%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+.suruchi :is(.modal-heading, .modal-body):hover {
+  --scroll-thumb: color-mix(in srgb, var(--muted) 72%, transparent);
+}
+/* Keep a generous pointer target around the narrow, inset thumb. */
+@supports selector(::-webkit-scrollbar) {
+  .suruchi :is(.modal-heading, .modal-body) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .suruchi :is(.modal-heading, .modal-body)::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  .suruchi :is(.modal-heading, .modal-body)::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    background-clip: padding-box;
+    border: 4px solid transparent;
+    border-radius: 999px;
+  }
+  .suruchi :is(.modal-heading, .modal-body)::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent-ink);
+  }
+}
+.suruchi .modal-body:has(> details) {
+  padding-block: 4px 10px;
+}
+.suruchi .modal-body > details:last-child {
+  border: 0;
+}
+.suruchi .modal-body .invoice-summary {
+  padding: 16px 0;
+  line-height: 1.4;
+  font-size: 14px;
+  gap: 12px;
+}
+.suruchi .invoice-summary > span:first-child {
+  min-width: 0;
+}
+.suruchi .invoice-summary > .flex {
+  max-width: 48%;
+  flex: none;
+}
+.suruchi .invoice-summary .right {
+  min-width: 0;
+  white-space: normal;
+}
+.suruchi .modal-body .invoice-summary .right b {
+  font-size: 16px;
+}
+.suruchi .modal-body .invoice-summary svg {
+  color: var(--muted);
+}
+.suruchi dialog.panel.pop {
+  position: fixed;
+  inset: auto 0 0;
+  max-height: min(85dvh, 800px);
+  padding: 0;
+  overflow: hidden;
+  max-width: 100%;
+}
+@media (max-width: 500px) {
+  .suruchi .modal-heading,
+  .suruchi .modal-body {
+    padding-inline: 16px;
+  }
+  .suruchi .modal-body .invoice-summary .right b {
+    font-size: 14px;
+  }
+}
+
+/* Keep the underlying report in place while the native dialog locks scrolling. */
+:root:has(.suruchi dialog[open][data-page-scroll]) {
+  scrollbar-gutter: stable;
+}

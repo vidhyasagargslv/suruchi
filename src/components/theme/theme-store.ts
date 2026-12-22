@@ -1,4 +1,4 @@
-import { parseTheme, themeStorageKey, type ThemePreference } from "./preferences";
+import { parseTheme, themeStorageKey, type ThemePreference } from "./preferences.ts";
 
 const changeEvent = "suruchi:theme-change";
 let sessionPreference: ThemePreference | undefined;
@@ -48,5 +48,23 @@ export function subscribeToTheme(onChange: () => void) {
   return () => {
     window.removeEventListener(changeEvent, onChange);
     window.removeEventListener("storage", onStorage);
+  };
+}
+
+const darkQuery = "(prefers-color-scheme: dark)";
+
+export function nextColorScheme() {
+  const theme = getTheme();
+  const dark = theme === "dark" || (theme === "system" && window.matchMedia(darkQuery).matches);
+  return dark ? "light" : "dark";
+}
+
+export function subscribeToColorScheme(onChange: () => void) {
+  const unsubscribe = subscribeToTheme(onChange);
+  const system = window.matchMedia(darkQuery);
+  system.addEventListener("change", onChange);
+  return () => {
+    unsubscribe();
+    system.removeEventListener("change", onChange);
   };
 }

@@ -7,17 +7,3 @@
   font-size: var(--type-label);
   font-weight: 650;
 }
-
-.field select {
-  min-block-size: 2.75rem;
-  max-inline-size: 100%;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.field select:hover {
-  background: var(--surface-hover);
-}

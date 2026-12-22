@@ -1,0 +1,42 @@
+.suruchi aside nav a.active:hover {
+  background: transparent;
+  border-color: transparent;
+}
+.suruchi .nav-highlight {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sidebar-active);
+  border: 1px solid var(--for-light, var(--border)) var(--for-dark, var(--accent-border));
+  box-shadow:
+    0 2px 4px #64430c12,
+    0 5px 12px #64430c0b;
+}
+.suruchi aside nav :is(button, a).active span {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+@media (min-width: 1051px) {
+  .suruchi nav :is(button, a) {
+    height: 36px;
+    padding-block: 0;
+    margin-bottom: 1px;
+    border-radius: 20px;
+  }
+  .suruchi nav :is(button, a).homeLink {
+    margin-bottom: 18px;
+  }
+  .suruchi nav small:nth-of-type(2) {
+    margin-top: 19px;
+  }
+  .suruchi nav small {
+    margin-bottom: 8px;
+  }
+  .suruchi nav :is(button, a):not(.active):hover {
+    background: var(--sidebar-hover);
+    border-color: var(--border);
+    box-shadow: 0 2px 5px #64430c0c;
+  }
+}

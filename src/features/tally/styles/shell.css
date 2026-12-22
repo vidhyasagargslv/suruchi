@@ -1,0 +1,159 @@
+.suruchi aside {
+  position: fixed;
+  width: 224px;
+  inset: 0 auto 0 0;
+  padding: 33px 17px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.suruchi .brand {
+  font: bold 31px Georgia;
+  letter-spacing: -1.6px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0 8px 38px;
+}
+.suruchi .brand svg {
+  width: 34px;
+  height: 40px;
+}
+.suruchi .caps,
+.suruchi aside small {
+  font: 11px monospace;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.suruchi aside small {
+  display: block;
+  margin: 0 14px 12px;
+}
+.suruchi nav :is(button, a) {
+  background: none;
+  border: 1px solid transparent;
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 14px;
+  padding: 12px 13px;
+  gap: 11px;
+  color: var(--muted);
+  border-radius: 13px;
+  margin-bottom: 4px;
+}
+.suruchi nav a {
+  position: relative;
+  isolation: isolate;
+}
+.suruchi nav :is(button, a).active {
+  color: var(--text);
+  font-weight: bold;
+}
+.suruchi nav :is(button, a).active svg {
+  color: var(--accent-ink);
+}
+.suruchi nav span {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+}
+.suruchi nav small:nth-of-type(2) {
+  margin-top: 29px;
+}
+.suruchi .farm {
+  width: calc(100% + 34px);
+  height: auto;
+  margin: auto -17px 18px;
+}
+.suruchi .owner,
+.suruchi .flex,
+.suruchi .line,
+.suruchi .who,
+.suruchi .tools,
+.suruchi header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.suruchi .owner {
+  white-space: nowrap;
+}
+.suruchi .avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: bold;
+  flex: none;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.suruchi main {
+  margin: 12px 12px 12px 224px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 0 clamp(20px, 2.5vw, 48px) 28px;
+  min-height: calc(100vh - 24px);
+  box-shadow: 0 4px 14px #53441d06;
+}
+.suruchi header,
+.suruchi .line {
+  justify-content: space-between;
+}
+.suruchi header {
+  height: 67px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.suruchi .dot {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.suruchi h1,
+.suruchi h2,
+.suruchi h3,
+.suruchi p {
+  margin: 0;
+}
+.suruchi h1 {
+  font-size: 30px;
+  letter-spacing: -1.2px;
+}
+.suruchi h2 {
+  font-size: 18px;
+  letter-spacing: -0.55px;
+}
+.suruchi h3 {
+  font-size: 15px;
+}
+.suruchi .title {
+  margin: 25px 0 24px;
+}
+.suruchi .dark,
+.suruchi button.dark:hover {
+  background: var(--text);
+  color: var(--surface);
+  border-color: var(--text);
+}
+.suruchi .dark:hover {
+  opacity: 0.86;
+}
+.suruchi .mut,
+.suruchi small {
+  color: var(--mut);
+}
+.suruchi small {
+  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+}

@@ -1,0 +1,33 @@
+.suruchi .switch button,
+.suruchi .tabs button {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+.suruchi .tab-highlight {
+  position: absolute;
+  inset: 0;
+  background: var(--for-light, var(--surface-raised)) var(--for-dark, var(--accent));
+  box-shadow: 0 1px 4px #3024001c;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.suruchi .tab-label {
+  position: relative;
+  display: inline-grid;
+}
+.suruchi :is(.switch, .tabs) button[aria-pressed="true"] .tab-label {
+  color: var(--for-light, var(--text)) var(--for-dark, var(--on-accent));
+}
+@media (forced-colors: active) {
+  .suruchi .tab-highlight {
+    border: 2px solid Highlight;
+  }
+}
+.suruchi .tab-label::after {
+  content: attr(data-label) / "";
+  height: 0;
+  visibility: hidden;
+  font-weight: 700;
+  overflow: hidden;
+}

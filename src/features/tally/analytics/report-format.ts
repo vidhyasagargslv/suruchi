@@ -1,4 +1,4 @@
-import type { InvoiceSummary } from "../contracts";
+import type { InvoiceSummary, Period } from "../contracts";
 
 const decimal = /^-?\d+(?:\.\d+)?$/u;
 
@@ -16,8 +16,8 @@ export function shareOf(amount: string, base: string): number | null {
 }
 
 export function priorNote(summary: Pick<InvoiceSummary, "priorInvoices" | "invoices">): string {
-  if (!summary.priorInvoices && summary.invoices) return "No prior-period invoices received. Coverage unverified.";
-  return "Prior-period movement is unavailable until import coverage is verified.";
+  if (!summary.priorInvoices && summary.invoices) return "Prior invoices unverified";
+  return "Comparison unavailable";
 }
 
 /** Receipt and activation timestamps are separate; age is measured from source capture. */
@@ -25,4 +25,11 @@ export function olderThanDay(capturedAt: string | null, checkedAt: number): bool
   if (!capturedAt || !Number.isFinite(checkedAt) || checkedAt <= 0) return false;
   const captured = Date.parse(capturedAt);
   return Number.isFinite(captured) && checkedAt - captured > 24 * 60 * 60 * 1000;
+}
+
+export function comparison(summary: InvoiceSummary, period: Period) {
+  const prior = Number(summary.priorGross);
+  if (!prior) return priorNote(summary);
+  const percent = (Number(summary.gross) / prior - 1) * 100;
+  return (percent > 0 ? "+" : "") + percent.toFixed(1) + "% vs prior " + period + "d";
 }

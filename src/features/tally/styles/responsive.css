@@ -1,0 +1,272 @@
+@media (max-width: 1200px) {
+  .suruchi aside {
+    width: 185px;
+    padding-inline: 10px;
+  }
+  .suruchi main {
+    margin-left: 185px;
+    padding-inline: 20px;
+  }
+  .suruchi .lower {
+    gap: 14px;
+  }
+  .suruchi .panel,
+  .suruchi .box {
+    padding: 12px;
+  }
+  .suruchi .row {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .suruchi .tools {
+    gap: 5px;
+  }
+  .suruchi .farm {
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+  }
+  .suruchi .who {
+    gap: 6px;
+  }
+  .suruchi .legend {
+    gap: 15px;
+  }
+}
+@media (max-width: 1050px) {
+  .suruchi aside {
+    position: static;
+    width: auto;
+    padding: 12px 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .suruchi .brand {
+    margin: 0;
+    font-size: 26px;
+  }
+  .suruchi .brand svg {
+    width: 28px;
+  }
+  .suruchi nav {
+    display: flex;
+  }
+  .suruchi nav :is(button, a) {
+    margin: 0;
+    width: auto;
+    padding: 9px;
+  }
+  .suruchi aside small,
+  .suruchi .farm,
+  .suruchi nav span {
+    display: none;
+  }
+  .suruchi main {
+    margin: 0 9px 10px;
+  }
+  .suruchi .stat {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 850px) {
+  .suruchi .lower {
+    grid-template-columns: 1fr;
+  }
+  .suruchi .row .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .suruchi .panel {
+    position: static;
+  }
+  .suruchi .mobile {
+    display: inline-flex;
+  }
+  .suruchi .panel.pop {
+    position: fixed;
+    inset: auto 0 0;
+    max-height: 85dvh;
+    overflow: auto;
+    box-shadow: var(--shadow);
+    z-index: 3;
+  }
+  .suruchi .panel:not(.pop, .ranking) {
+    display: none;
+  }
+  body:has(.suruchi .pop) {
+    overflow: hidden;
+  }
+  .suruchi .hero {
+    grid-template-columns: 1fr;
+  }
+  .suruchi .stats {
+    padding: 16px 0;
+  }
+  .suruchi .legend {
+    gap: 9px 17px;
+  }
+}
+@media (max-width: 680px) {
+  .suruchi aside {
+    display: block;
+    padding: 8px;
+  }
+  .suruchi .brand {
+    justify-content: center;
+    margin-bottom: 5px;
+    font-size: 24px;
+  }
+  .suruchi .brand svg {
+    height: 30px;
+  }
+  .suruchi nav {
+    justify-content: space-around;
+  }
+  .suruchi nav :is(button, a) {
+    font-size: 12px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 4px;
+    flex: 1;
+  }
+  .suruchi main {
+    padding: 0 13px 20px;
+    margin: 0 4px;
+    border-radius: 17px;
+  }
+  .suruchi header {
+    height: 46px;
+    font-size: 11px;
+  }
+  .suruchi .owner {
+    gap: 6px;
+  }
+  .suruchi header .flex {
+    gap: 5px;
+  }
+  .suruchi .title {
+    margin: 16px 0;
+  }
+  .suruchi h1 {
+    font-size: 22px;
+  }
+  .suruchi .title button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .suruchi .hide,
+  .suruchi .row > :nth-child(2),
+  .suruchi .row > :last-child {
+    display: none;
+  }
+  .suruchi .stats {
+    padding: 13px 0;
+  }
+  .suruchi .stat {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .suruchi .stat b {
+    font-size: clamp(13px, 3.8vw, 19px);
+  }
+  .suruchi .stat small {
+    font-size: 10px;
+  }
+  .suruchi .meter {
+    margin: 17px 0 9px;
+    height: 23px;
+  }
+  .suruchi .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .suruchi .legend button {
+    justify-content: start;
+    font-size: 11px;
+  }
+  .suruchi .lower {
+    margin-top: 16px;
+    padding-top: 17px;
+  }
+  .suruchi .toolbar {
+    flex-wrap: wrap;
+  }
+  .suruchi .toolbar .tools {
+    width: 100%;
+  }
+  .suruchi .search {
+    flex: 1 0 min(170px, 100%);
+  }
+  .suruchi .search input {
+    width: 100%;
+  }
+  .suruchi .row {
+    grid-template-columns: 1.55fr 1fr 1fr;
+    font-size: 12px;
+    padding: 12px 4px;
+  }
+  .suruchi .row.head {
+    padding: 9px 4px;
+    font-size: 11px;
+  }
+  .suruchi .avatar {
+    width: 27px;
+    height: 27px;
+    font-size: 10px;
+  }
+  .suruchi .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .suruchi .name small {
+    font-size: 10px;
+  }
+  .suruchi .pill {
+    font-size: 11px;
+    padding: 3px 4px;
+  }
+  .suruchi .chart {
+    gap: 2px;
+  }
+  .suruchi .report .item {
+    font-size: 13px;
+  }
+}
+@media (min-width: 851px) {
+  .suruchi .panel:not(.ranking) {
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .suruchi .toolbar {
+    flex-wrap: wrap;
+  }
+  .suruchi .panel:not(.ranking) .dark {
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 0 0 6px var(--surface-subtle);
+  }
+  .suruchi .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 380px) {
+  .suruchi header .flex svg {
+    display: none;
+  }
+  .suruchi .row .avatar,
+  .suruchi .owner .avatar {
+    display: none;
+  }
+  .suruchi .title {
+    flex-wrap: wrap;
+  }
+  .suruchi .legend button {
+    font-size: 10px;
+  }
+  .suruchi .stat b {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,284 @@
+.suruchi .meter {
+  display: flex;
+  height: 29px;
+  gap: 4px;
+  margin: 24px 0 12px;
+}
+.suruchi .meter button,
+.suruchi .meter button:hover {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 9px);
+}
+.suruchi .meter button:is(:hover, :focus-visible) {
+  opacity: 0.66;
+}
+.suruchi .legend {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.suruchi .legend button,
+.suruchi .plain {
+  border: none;
+  background: none;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 2px;
+}
+.suruchi .legend button.chosen {
+  box-shadow: 0 2px var(--c);
+  border-radius: 0;
+}
+.suruchi .legend strong {
+  color: var(--text);
+  margin-left: 6px;
+}
+.suruchi .lower {
+  border-top: 1px dashed var(--border);
+  margin-top: 26px;
+  padding-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32%;
+  gap: 24px;
+}
+.suruchi .search {
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--muted);
+}
+.suruchi .search input {
+  width: 125px;
+  border: none;
+  outline: 0;
+  background: none;
+}
+.suruchi .search:focus-within {
+  border-color: var(--accent-border);
+}
+.suruchi .count {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--mut);
+  margin-left: 5px;
+}
+.suruchi .tools {
+  gap: 8px;
+}
+.suruchi .list {
+  margin-top: 15px;
+}
+.suruchi .row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) 0.52fr 1fr 1fr 16px;
+  gap: 8px;
+  text-align: right;
+  padding: 13px 10px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 0;
+  font-size: 13px;
+  align-items: center;
+}
+.suruchi .row > :first-child {
+  text-align: left;
+}
+.suruchi .row > :nth-child(2) {
+  text-align: center;
+}
+.suruchi .row.head {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  border: none;
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+.suruchi .row.head button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  justify-content: end;
+}
+.suruchi button.row.selected {
+  background: var(--for-light, #f2f7f5) var(--for-dark, #28342e);
+  border-color: var(--for-light, #dce9e3) var(--for-dark, #374940);
+  border-radius: 9px;
+  box-shadow: inset 3px 0 var(--chart-2);
+}
+.suruchi .row svg {
+  color: var(--muted);
+  width: 15px;
+}
+.suruchi .row.selected svg {
+  color: var(--chart-2);
+}
+.suruchi .who {
+  min-width: 0;
+}
+.suruchi .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suruchi .pill {
+  font-size: 12px;
+  border-radius: 7px;
+  padding: 4px 7px;
+  justify-self: end;
+  background: var(--negative-soft);
+  color: var(--red);
+}
+.suruchi .pill.ok {
+  color: var(--green);
+  background: var(--positive-soft);
+}
+.suruchi .panel {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 17px;
+  align-self: start;
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+}
+.suruchi .box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 5px #29260805;
+  border-radius: 13px;
+  padding: 15px;
+  margin-top: 14px;
+}
+.suruchi .amt {
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin: 5px 0;
+}
+.suruchi .box hr {
+  border: 0;
+  border-top: 1px dashed var(--border);
+  margin: 13px 0;
+}
+.suruchi details {
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.suruchi .box summary {
+  padding: 12px 8px;
+  margin-inline: -8px;
+}
+.suruchi summary {
+  list-style: none;
+}
+.suruchi summary::-webkit-details-marker {
+  display: none;
+}
+.suruchi details[open] svg {
+  transform: rotate(90deg);
+}
+.suruchi .breakdown {
+  margin-bottom: 12px;
+  padding: 13px 14px;
+  background: var(--surface-subtle);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.suruchi .bill-party {
+  font-weight: 700;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+.suruchi .bill-item,
+.suruchi .bill-totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: start;
+}
+.suruchi .bill-item {
+  margin-bottom: 12px;
+}
+.suruchi .bill-item b {
+  font-size: 14px;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.suruchi .bill-item small {
+  color: var(--muted);
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.suruchi .bill-due {
+  text-align: right;
+  white-space: nowrap;
+}
+.suruchi .bill-due small {
+  margin: 0 0 2px;
+  font-size: 11px;
+}
+.suruchi .bill-due span {
+  font-weight: 600;
+}
+.suruchi .bill-totals {
+  margin: 0;
+}
+.suruchi .bill-totals .bill-label {
+  color: var(--muted);
+}
+.suruchi .bill-totals .bill-value {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.suruchi .bill-totals .remaining {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  margin-top: 3px;
+  padding-top: 9px;
+}
+.suruchi .remaining .bill-label {
+  font-weight: bold;
+  color: var(--text);
+  font-size: 13px;
+}
+.suruchi .remaining .bill-value {
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: -0.45px;
+}
+.suruchi .panel:not(.ranking) .bill-party {
+  display: none;
+}
+.suruchi .wide {
+  width: 100%;
+  margin-top: 12px;
+}
+.suruchi .right {
+  text-align: right;
+}
+.suruchi .bar {
+  height: 6px;
+  background: var(--chart-track);
+  border-radius: 6px;
+  margin-top: 6px;
+}
+.suruchi .bar i {
+  display: block;
+  height: 100%;
+  background: #e6a335;
+  border-radius: 6px;
+}

@@ -1,6 +1,6 @@
 # Suruchi
 
-Next.js App Router and strict TypeScript scaffold for Suruchi. This phase delivers reusable UI components and a catalogue of their visual states. The owner dashboard is available at `/dashboard` after its private reporting access is configured.
+Suruchi is a private owner dashboard built with Next.js App Router and strict TypeScript.
 
 ## Run locally
 
@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open [the component catalogue](http://localhost:3000/components). The catalogue uses example data only. Use its Theme control to preview System, Light, or Dark, and see the [design-system guide](docs/design-system.md) for tokens and motion conventions.
+Open [Suruchi](http://localhost:3000/) and sign in with an administrator-provided account. Signed-in users go to `/dashboard`.
+
+The [component catalogue](http://localhost:3000/components) is available only in development. The catalogue uses example data only. Use its Theme control to preview System, Light, or Dark, and see the [design-system guide](docs/design-system.md) for tokens and motion conventions.
 
 ## Supabase
 
@@ -21,7 +23,7 @@ Suruchi is configured to work with the existing **Tally** project. Copy `.env.ex
 npm run supabase:check
 ```
 
-This verifies the project URL and publishable key without querying finance records. The dashboard uses Supabase Auth for sign-in and a distinct, TLS-verified, read-only PostgreSQL connection on the server for reports. See [Dashboard operation](docs/dashboard-operation.md) for the required access setup. No live role, permission, user or migration is provisioned by the app.
+This verifies the project URL and publishable key without querying finance records. The dashboard uses Supabase Auth for sign-in and the signed-in account’s session for read-only report calls through the Supabase Data API. See [Dashboard operation](docs/dashboard-operation.md) for the required access setup. No live role, permission, user or migration is provisioned by the app.
 
 The pinned Supabase CLI is initialized in `supabase/`. See the [local database guide](supabase/README.md) before using any remote migration command, and the [dashboard plan and data audit](docs/dashboard-plan.md) before wiring reports.
 

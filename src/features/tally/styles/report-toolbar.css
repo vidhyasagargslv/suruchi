@@ -1,0 +1,58 @@
+.suruchi .report .line:not(.invoice-summary, .item),
+.suruchi .title,
+.suruchi .toolbar {
+  flex-wrap: wrap;
+}
+.suruchi .line .grow {
+  flex: 1;
+  min-width: 0;
+}
+.suruchi .line.item {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.suruchi .extra .line {
+  margin-block: 6px;
+}
+.suruchi .axis {
+  gap: 4px;
+}
+.suruchi .axis span:nth-child(2) {
+  text-align: center;
+}
+.suruchi .axis span:first-child,
+.suruchi .axis span:last-child {
+  white-space: nowrap;
+}
+.suruchi .breakdown .line {
+  flex-wrap: wrap;
+}
+@media (max-width: 360px) {
+  .suruchi #balances .toolbar .tools > * {
+    flex-basis: 100%;
+  }
+  .suruchi #balances .toolbar .tools button[aria-haspopup] {
+    width: 100%;
+  }
+}
+@media (max-width: 680px) {
+  .suruchi .row {
+    grid-template-columns: minmax(0, 1.55fr) minmax(84px, 1fr) minmax(71px, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .suruchi .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .suruchi .pill {
+    max-width: 100%;
+  }
+  .suruchi .owner {
+    font-size: 11px;
+  }
+  .suruchi .axis {
+    font-size: 11px;
+  }
+  .suruchi .toolbar .tools {
+    flex-wrap: wrap;
+  }
+}

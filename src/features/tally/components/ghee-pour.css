@@ -1,0 +1,78 @@
+/* Keep the pouring scene entirely within the navigation rail. */
+.suruchi aside .ghee-demo {
+  position: relative;
+  display: block;
+  align-self: center;
+  margin: auto 0 0;
+  padding: 0;
+  flex: none;
+  border: 0;
+  background: transparent;
+  isolation: isolate;
+  height: clamp(100px, 85dvh - 471px, 238px);
+  aspect-ratio: 1024/1760;
+  width: auto;
+  min-width: 0;
+  line-height: 0;
+}
+.suruchi aside .ghee-demo:hover,
+.suruchi aside .ghee-demo:active {
+  background: transparent;
+  transform: none;
+}
+.suruchi .ghee-demo::before {
+  content: "";
+  position: absolute;
+  inset: 95.5% 4% -2.5%;
+  background: radial-gradient(ellipse, rgba(97, 52, 2, 0.24), transparent 68%);
+  z-index: -1;
+}
+.suruchi .ghee-demo img {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.suruchi .ghee-demo .packshot {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 4%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4%);
+}
+.suruchi .ghee-demo .fall {
+  /* The stream starts at x=256, while the spoon lip is at x=261.5
+     on the 512px source. Anchor the landing and shift the lip only. */
+  transform-origin: 50% 93%;
+  transform: skewX(-1.35deg);
+  left: 34.1796875%;
+  top: 14.54545455%;
+  width: 31.25%;
+  height: 34.54545455%;
+}
+/* Feather only the join at the spoon lip (261, 173 in the 512 × 880 image).
+   Leave the stream edges, spoon silhouette and jar in sharp focus. */
+.suruchi .ghee-demo::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 42%;
+  top: 17.7%;
+  width: 18%;
+  height: 4%;
+  background: linear-gradient(#ffc62166, #fbb61c96 48%, #ef9e1800);
+  backdrop-filter: blur(0.85px);
+  mask-image: radial-gradient(ellipse closest-side, #000 32%, transparent 100%);
+}
+@media (max-width: 1050px) {
+  .suruchi aside .ghee-demo {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suruchi aside .ghee-demo {
+    cursor: default;
+  }
+}
+

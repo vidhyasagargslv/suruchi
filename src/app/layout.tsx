@@ -5,8 +5,8 @@ import "./globals.css";
 import { ThemeBootstrap } from "@/components/theme/theme-bootstrap";
 
 export const metadata: Metadata = {
-  title: { default: "Suruchi UI", template: "%s · Suruchi UI" },
-  description: "Reusable components for the Suruchi application.",
+  title: { default: "Suruchi", template: "%s · Suruchi" },
+  description: "Suruchi owner dashboard and financial reports.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

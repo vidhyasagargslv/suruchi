@@ -1,0 +1,29 @@
+import { shareOf } from "./report-format.ts";
+import type { InvoiceLine, RankingRow } from "../contracts.ts";
+
+export function slices(rows: RankingRow[], total: string) {
+  let end = 0;
+  return rows.map((row) => {
+    const start = end;
+    const percent = 100 * (shareOf(row.amount, total) ?? 0);
+    end = Math.min(100, start + percent);
+    return { ...row, start, end, percent };
+  });
+}
+export function quantities(lines: InvoiceLine[]) {
+  const totals = new Map<string, { quantity: number; unit: string | null; comparable: boolean }>();
+  for (const line of lines) {
+    if (line.direction !== "out" || !line.item) continue;
+    const current = totals.get(line.item);
+    const qty = Number(line.quantity);
+    totals.set(line.item, {
+      unit: line.unit,
+      quantity: (current?.quantity ?? 0) + Math.abs(qty),
+      comparable:
+        line.quantity !== null &&
+        Number.isFinite(qty) &&
+        (!current || (current.comparable && current.unit === line.unit)),
+    });
+  }
+  return totals;
+}

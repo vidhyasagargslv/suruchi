@@ -17,7 +17,8 @@ test("rank shares reject invalid or unavailable denominators", () => {
 });
 
 test("prior comparison does not invent growth without coverage", () => {
-  assert.match(priorNote({ priorInvoices: 0, invoices: 2 }), /unverified/u);
+  assert.equal(priorNote({ priorInvoices: 0, invoices: 0 }), "Comparison unavailable");
+  assert.equal(priorNote({ priorInvoices: 0, invoices: 2 }), "Prior invoices unverified");
   assert.match(priorNote({ priorInvoices: 1, invoices: 2 }), /unavailable/u);
 });
 

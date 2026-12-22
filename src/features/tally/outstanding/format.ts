@@ -3,10 +3,6 @@ const wholeFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
-const captureFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
-});
-
 const decimalPattern = /^(-?)(\d+)(?:\.(\d+))?$/u;
 
 /** Keep every stored decimal digit and never convert a financial value to Number. */
@@ -26,12 +22,6 @@ export function businessDate(value: string | null | undefined): string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
     ? dateFormatter.format(date)
     : "Not available";
-}
-
-export function reportTimestamp(value: string | null | undefined): string {
-  if (!value) return "Not available";
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? captureFormatter.format(date) : "Not available";
 }
 
 export function dueLabel(dueDate: string | null, asOnDate: string, daysPastDue: number | null): string {

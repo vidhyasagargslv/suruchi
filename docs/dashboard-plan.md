@@ -23,7 +23,7 @@ Use voucher headers for invoice volume and gross totals; use item lines only for
 
 ## Build order
 
-1. **Safe reporting access.** Keep `tally_bridge` private. Verify the owner session and company membership on every server read; use a separate least-privilege, read-only reporting identity and narrow outputs. No service-role key in the browser. Reconcile the existing schema/migration baseline in an isolated environment before any hosted change.
+1. **Safe reporting access.** Keep `tally_bridge` private. Verify the signed-in account on every server read; use a separate least-privilege, read-only reporting identity and narrow outputs. No service-role key in the browser. Reconcile the existing schema/migration baseline in an isolated environment before any hosted change.
 2. **One real slice.** Overview receivables card → receivables list → one party's outstanding bills. Reconcile it against a redacted Tally report for the same company and business date, including counts and amounts. Then repeat for payables.
 3. **Sales and purchases.** Add 7/30/90-day windows, comparison chart, rankings and invoice drilldown. Keep full-period KPIs separate from an explicitly labeled selected chart bucket; the bucket scopes rankings, latest invoices and exports as in the prototype. Do not call data current until ingestion coverage is proven.
 4. **Complete the workflows.** Add aging/search/sort/pagination, CSV and copy-only drafts. Reuse the existing dashboard components, themes and motion support. Add authentication failures, stale/offline states and mobile/keyboard coverage.

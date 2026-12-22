@@ -1,231 +1,200 @@
-"use client";
-
-import { useRef, type FormEvent } from "react";
-import { MetricCard, MetricGrid } from "@/components/analytics";
-import { Reveal } from "@/components/motion/reveal";
+import { useEffect, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { ages, type Age, type BalanceSort, type OutstandingFilter, type OutstandingReport } from "../contracts";
-import { businessDate, csvText, outstandingAmount, reportTimestamp } from "./format";
-import { ReportPagination } from "./pagination";
+import { Dropdown } from "@/components/ui/dropdown";
+import { EmptyState } from "@/components/ui/feedback";
+import { Icon } from "@/components/ui/icon";
+import { MoreRows, type Continuation } from "@/components/ui/infinite-list";
+import { Modal } from "@/components/ui/modal";
+import { Search } from "@/components/ui/search";
+import { RowSkeleton } from "@/components/ui/skeleton";
+import { Stat } from "@/components/ui/stat";
+import { money } from "@/features/tally/format";
+import { olderThanDay } from "../analytics/report-format";
+import { OverdueStatus } from "../components/overdue-status";
+import { ReportHero } from "../components/report-hero";
+import { ages as ageKeys } from "../contracts";
+import type { BalanceSort, OutstandingFilter, OutstandingReport } from "../contracts";
+import { AgingBreakdown, ages } from "./aging-breakdown";
 import { PartyDrilldown } from "./party-drilldown";
-import styles from "./outstanding.module.css";
 
-const ageLabels: Record<Age, string> = {
-  all: "All due statuses",
-  overdue: "All overdue",
-  week: "Due within 7 days",
-  later: "Due after 7 days",
-  current: "Not overdue",
-  "1-30": "1–30 days overdue",
-  "31-60": "31–60 days overdue",
-  "61-90": "61–90 days overdue",
-  "91+": "91+ days overdue",
-  unknown: "Due date unknown",
-};
-
-const count = new Intl.NumberFormat("en-IN");
-const firstPage = { page: 1, party: null, billPage: 1 } as const;
-
-function downloadPage(report: OutstandingReport, page: number) {
-  const heading = ["Party", "Open bills", "Pending amount", "Overdue amount", "Currency", "As of"];
-  const data = csvText([
-    heading.map((text) => ({ text })),
-    ...report.parties.map((party) => [
-      { text: party.name }, { decimal: String(party.billCount) }, { decimal: party.pending },
-      { decimal: party.overdue }, { text: report.currency }, { text: report.status.asOfDate ?? "" },
-    ]),
-  ]);
-  const link = document.createElement("a");
-  const url = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
-  link.href = url;
-  link.download = `suruchi-${report.side === "payable" ? "payables" : "receivables"}-page-${page}.csv`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export function OutstandingReportView({
-  report, filters, onFiltersChange,
-}: {
+type Props = {
+  continuation: Continuation;
   report: OutstandingReport;
   filters: OutstandingFilter;
   onFiltersChange: (changes: Partial<OutstandingFilter>) => void;
-}) {
-  const payable = report.side === "payable";
-  const partyLabel = payable ? "Supplier" : "Customer";
-  const title = payable ? "Payables" : "Receivables";
-  const { status, totals } = report;
-  const partyTriggers = useRef(new Map<string, HTMLButtonElement>());
-  const money = (value: string) => outstandingAmount(value, report.currency);
-  const filtersActive = filters.search.length > 0 || filters.age !== "all";
-
-  function changeAge(age: Age) { onFiltersChange({ ...firstPage, age }); }
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const term = new FormData(event.currentTarget).get("search");
-    if (typeof term === "string") onFiltersChange({ ...firstPage, search: term.trim() });
+  pending: boolean;
+  checkedAt: number;
+};
+export function OutstandingReportView({
+  continuation,
+  report,
+  filters,
+  onFiltersChange: change,
+  pending,
+  checkedAt,
+}: Props) {
+  const { totals, status, parties, filtered } = report;
+  const amount = (v: string) => money(v, report.currency);
+  const pay = report.side === "payable";
+  const label = pay ? "Supplier" : "Customer";
+  const [mobile, setMobile] = useState(false);
+  const [reset, setReset] = useState(0);
+  useEffect(() => {
+    const media = matchMedia("(max-width:850px)");
+    const sync = () => setMobile(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  const party = filters.party ?? parties[0]?.key;
+  useEffect(() => {
+    if (location.hash === "#balances" && !matchMedia("(max-width:850px)").matches) {
+      document.getElementById("balances")?.scrollIntoView({ block: "start" });
+    }
+  }, []);
+  function sort(key: BalanceSort, title: string) {
+    const active = filters.sort === key,
+      asc = filters.order === "asc";
+    return (
+      <button
+        onClick={() =>
+          change({ sort: key, order: active ? (asc ? "desc" : "asc") : key === "party" ? "asc" : "desc" })
+        }
+      >
+        {title}
+        {active ? (asc ? " ↑" : " ↓") : ""}
+      </button>
+    );
   }
-  function sortBy(sort: BalanceSort) {
-    onFiltersChange({ sort, order: filters.sort === sort ? filters.order === "desc" ? "asc" : "desc" : sort === "party" ? "asc" : "desc", page: 1 });
-  }
-  function columnSort(column: BalanceSort): "ascending" | "descending" | undefined {
-    if (filters.sort === column) return filters.order === "asc" ? "ascending" : "descending";
-  }
-  function sortArrow(column: BalanceSort) {
-    return <span aria-hidden="true"> {filters.sort === column ? filters.order === "asc" ? "↑" : "↓" : "↕"}</span>;
-  }
-  function closeParty() {
-    const key = report.selected?.party.key;
-    if (key) partyTriggers.current.get(key)?.focus();
-    onFiltersChange({ party: null, billPage: 1 });
-  }
-  const unavailable = !status.hasSnapshot || totals.billCount === 0;
-  const lastShown = Math.min(report.totalParties, (filters.page - 1) * report.pageSize + report.parties.length);
-  const firstShown = report.parties.length ? (filters.page - 1) * report.pageSize + 1 : 0;
-
+  const detail = party ? (
+    <PartyDrilldown
+      key={party}
+      report={report}
+      filters={filters}
+      party={party}
+      pending={pending}
+      change={change}
+    />
+  ) : (
+    <p>No bills selected</p>
+  );
+  if (!status.hasSnapshot) return <EmptyState>No outstanding snapshot available.</EmptyState>;
   return (
-    <div className={styles.report}>
-      <header className={styles.heading}>
+    <section>
+      <ReportHero
+        summary={
+          <>
+            <div className="mut">{pay ? "Total to pay" : "Total to collect"}</div>
+            <div className="big">{amount(totals.amount)}</div>
+            <div className="mut">
+              {totals.partyCount} {label.toLowerCase()}s · {totals.billCount} open bills
+            </div>
+          </>
+        }
+      >
+        <Stat label="Overdue" value={amount(totals.overdue)} note="Past due" tone="red" />
+        <Stat label="Due within 7d" value={amount(totals.dueSoon)} note="Including today" />
+        <Stat label="Due later" value={amount(totals.dueLater)} note="After 7 days" tone="green" />
+      </ReportHero>
+      <AgingBreakdown report={report} age={filters.age} onChange={(age) => change({ age })} />
+      <div className="lower" id="balances">
         <div>
-          <p>Open {payable ? "supplier" : "customer"} balances from the active Tally snapshot.</p>
-        </div>
-        {!unavailable && (
-          <Button disabled={!report.parties.length} onClick={() => downloadPage(report, filters.page)}>
-            Export current page (CSV)
-          </Button>
-        )}
-      </header>
-
-      {status.hasSnapshot && (
-        <dl className={styles.freshness}>
-          <div><dt>Accounting as of</dt><dd>{businessDate(status.asOfDate)}</dd></div>
-          <div><dt>Captured by Tally</dt><dd>{reportTimestamp(status.capturedAt)}</dd></div>
-          <div><dt>Snapshot activated</dt><dd>{reportTimestamp(status.activatedAt)}</dd></div>
-        </dl>
-      )}
-      {unavailable ? (
-        <div className={styles.notice} role="status">
-          <strong>{status.hasSnapshot ? "Zero balance not confirmed" : `No confirmed ${title.toLowerCase()} snapshot`}</strong>
-          <p>{status.hasSnapshot
-            ? "No bills were returned. The current feed does not verify empty snapshots, so this is not a confirmed zero."
-            : "Tally has not provided an active snapshot for this report. No amount can be confirmed yet."}</p>
-        </div>
-      ) : (
-        <>
-          <MetricGrid>
-            <MetricCard emphasis label={payable ? "Total pending to pay" : "Total pending to receive"}
-              value={money(totals.amount)}
-              detail={`${count.format(totals.billCount)} open bills across ${count.format(totals.partyCount)} ${payable ? "suppliers" : "customers"}`} />
-            <MetricCard label="Overdue" value={money(totals.overdue)} tone="negative" />
-            <MetricCard label="Due within 7 days" value={money(totals.dueSoon)} />
-            <MetricCard label="Due after 7 days" value={money(totals.dueLater)} />
-            <MetricCard label="Due date unknown" value={money(totals.unknownDue)} tone="warning" />
-          </MetricGrid>
-          <Reveal as="section" className={styles.aging} aria-labelledby="outstanding-aging">
-            <h2 id="outstanding-aging">Balance aging</h2>
-            <p className={styles.supporting}>Applied against the accounting date, not today. Select a group to filter balances.</p>
-            <ul className={styles.agingGrid} role="list">
-              {report.buckets.map((bucket) => (
-                <li key={bucket.key}>
-                  <Button variant="secondary" aria-pressed={filters.age === bucket.key} onClick={() => changeAge(filters.age === bucket.key ? "all" : bucket.key)}>
-                    <span>{ageLabels[bucket.key]}<small>{money(bucket.amount)}</small></span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <div className={styles.content} data-drilldown={Boolean(report.selected)}>
-            <Reveal as="section" className={styles.balances} aria-labelledby="outstanding-balances">
-              <div className={styles.toolbar}>
-                <h2 id="outstanding-balances">{partyLabel} balances</h2>
-                {filtersActive && <Button size="small" variant="ghost" onClick={() => onFiltersChange({ ...firstPage, search: "", age: "all" })}>Clear filters</Button>}
-              </div>
-              <form className={styles.filters} onSubmit={search} role="search">
-                <label>
-                  <span>Search party</span>
-                  <input key={filters.search} name="search" type="search" maxLength={100} defaultValue={filters.search} className={styles.field}
-                    placeholder={`Search ${partyLabel.toLowerCase()} name`} />
-                </label>
-                <Button type="submit">Search</Button>
-                <label>
-                  <span>Due status</span>
-                  <select className={styles.field} value={filters.age} onChange={(event) => {
-                    const age = ages.find((item) => item === event.currentTarget.value);
-                    if (age) changeAge(age);
-                  }}>
-                    {ages.map((age) => <option key={age} value={age}>{ageLabels[age]}</option>)}
-                  </select>
-                </label>
-              </form>
-              {report.parties.length ? (
-                <div className={styles.tableScroll} role="region" aria-label={`${partyLabel} balances, scroll to see all columns`} tabIndex={0}>
-                  <table className={styles.table} aria-label={`${partyLabel} balances`}>
-                    <thead>
-                      <tr>
-                        <th scope="col" aria-sort={columnSort("party")}>
-                          <button type="button" className={styles.sort} onClick={() => sortBy("party")}>{partyLabel}{sortArrow("party")}</button>
-                        </th>
-                        <th scope="col" className={styles.count}>Open bills</th>
-                        <th scope="col" className={styles.amount} aria-sort={columnSort("outstanding")}>
-                          <button type="button" className={styles.sort} onClick={() => sortBy("outstanding")}>Pending{sortArrow("outstanding")}</button>
-                        </th>
-                        <th scope="col" className={styles.amount} aria-sort={columnSort("overdue")}>
-                          <button type="button" className={styles.sort} onClick={() => sortBy("overdue")}>Overdue{sortArrow("overdue")}</button>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {report.parties.map((party) => {
-                        const selected = report.selected?.party.key === party.key;
-                        return (
-                          <tr key={party.key} data-selected={selected}>
-                            <th scope="row">
-                              <div className={styles.partyName}>
-                                <Avatar name={party.name} />
-                                <button className={styles.openParty} type="button" aria-expanded={selected}
-                                  ref={(element) => {
-                                    if (element) partyTriggers.current.set(party.key, element);
-                                    else partyTriggers.current.delete(party.key);
-                                  }}
-                                  aria-controls={selected ? "outstanding-party-details" : undefined}
-                                  aria-label={`${selected ? "Close" : "Open"} bills for ${party.name}`}
-                                  onClick={() => onFiltersChange({ party: selected ? null : party.key, billPage: 1 })}>
-                                  {party.name}
-                                </button>
-                              </div>
-                            </th>
-                            <td className={styles.count}>{count.format(party.billCount)}</td>
-                            <td className={styles.amount}><strong>{money(party.pending)}</strong></td>
-                            <td className={styles.amount}><StatusBadge tone={/^0+(?:\.0+)?$/u.test(party.overdue) ? "neutral" : "negative"}>{money(party.overdue)}</StatusBadge></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <EmptyState title={report.totalParties > 0 ? "No balances on this page" : filtersActive ? "No matching balances" : "No confirmed balances in this snapshot"}
-                  description={filtersActive && report.totalParties === 0 ? "Try another party name or due status." : undefined} />
-              )}
-              <p className={styles.caption} aria-live="polite">
-                {firstShown ? `${count.format(firstShown)}–${count.format(lastShown)} of ` : ""}
-                {count.format(report.totalParties)} matching {payable ? "suppliers" : "customers"} · {count.format(report.filtered.billCount)} open bills · {money(report.filtered.amount)} pending across all matching pages
-              </p>
-              <ReportPagination label="Balance pages" page={filters.page} pageSize={report.pageSize} total={report.totalParties}
-                onChange={(page) => onFiltersChange({ page })} />
-            </Reveal>
-            {report.selected && (
-              <PartyDrilldown selection={report.selected} side={report.side} currency={report.currency} asOfDate={status.asOfDate}
-                billPage={filters.billPage} onBillPageChange={(billPage) => onFiltersChange({ billPage })}
-                onClose={closeParty} />
+          <div className="line toolbar">
+            <h2>
+              {label} balances <span className="count">{report.totalParties}</span>
+            </h2>
+            <div className="tools">
+              <Search
+                key={reset}
+                label="Search party or bill reference"
+                placeholder={"Search " + label.toLowerCase() + "s"}
+                value={filters.search}
+                onChange={(search) => change({ search })}
+              />
+              <Dropdown
+                label="Due status"
+                value={filters.age}
+                onChange={(age) => change({ age })}
+                options={ageKeys
+                  .filter(
+                    (key) => key !== "unknown" || Number(totals.unknownDue) || filters.age === "unknown",
+                  )
+                  .map((value) => ({ value, label: ages[value] }))}
+              />
+            </div>
+          </div>
+          <div className="list">
+            <div className="head row">
+              <span>{sort("party", label)}</span>
+              <span>Bills</span>
+              {sort("outstanding", "Outstanding")}
+              {sort("overdue", "Overdue")}
+              <span />
+            </div>
+            {pending ? (
+              <RowSkeleton label="Updating balances" />
+            ) : (
+              parties.map((p, i) => (
+                <button
+                  key={p.key}
+                  className={"row" + (party === p.key ? " selected" : "")}
+                  aria-pressed={party === p.key}
+                  onClick={() => change({ party: p.key })}
+                >
+                  <span className="who">
+                    <Avatar name={p.name} index={i} />
+                    <span className="name">
+                      <b>{p.name}</b>
+                    </span>
+                  </span>
+                  <span>{p.billCount}</span>
+                  <b>{amount(p.pending)}</b>
+                  <OverdueStatus value={p.overdue} currency={report.currency} variant="badge" />
+                  <Icon name="next" />
+                </button>
+              ))
+            )}
+            {!pending && !parties.length && (
+              <EmptyState as="div">
+                No matching bills.{" "}
+                <button
+                  onClick={() => {
+                    setReset((x) => x + 1);
+                    change({ search: "", age: "all", sort: "outstanding", order: "desc" });
+                  }}
+                >
+                  Reset filters
+                </button>
+              </EmptyState>
             )}
           </div>
-        </>
-      )}
-    </div>
+          {!pending && <MoreRows query={continuation} />}
+          <div className="foot">
+            {filtered.billCount} open bills · {amount(filtered.amount)} total
+            {olderThanDay(status.capturedAt, checkedAt) && (
+              <small className="red">This Tally snapshot is more than 24 hours old.</small>
+            )}
+          </div>
+        </div>
+        {mobile ? (
+          filters.party && (
+            <Modal sheet title="Bill details" onClose={() => change({ party: null })}>
+              {detail}
+            </Modal>
+          )
+        ) : (
+          <div className="panel">
+            <div className="line">
+              <div className="flex">
+                <Icon name="file" />
+                <h3>Bill details</h3>
+              </div>
+              <span className="mut">{parties.find((p) => p.key === party)?.billCount ?? 0} open</span>
+            </div>
+            {detail}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

@@ -1,0 +1,41 @@
+.suruchi .hero {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.suruchi .big {
+  font-size: clamp(35px, 3.55vw, 62px);
+  letter-spacing: -0.055em;
+  line-height: 1.25;
+  margin: 4px 0;
+  font-weight: bold;
+}
+.suruchi .stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface-subtle);
+  border-radius: 16px;
+  padding: 21px 0;
+}
+.suruchi .stat {
+  padding: 0 clamp(12px, 1.5vw, 32px);
+  font-size: 13px;
+  color: var(--muted);
+}
+.suruchi .stat + .stat {
+  border-left: 1px solid var(--border);
+}
+.suruchi .stat b {
+  display: block;
+  color: var(--text);
+  font-size: clamp(18px, 1.62vw, 32px);
+  letter-spacing: -0.04em;
+  margin: 7px 0 3px;
+}
+.suruchi .red {
+  color: var(--red);
+}
+.suruchi .green {
+  color: var(--green);
+}

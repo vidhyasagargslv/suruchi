@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const auth = getAuthConfig();
   const hasCookie = request.cookies.getAll().some(({ name }) => name === AUTH_COOKIE_NAME || name.startsWith(AUTH_COOKIE_NAME + "."));
-  if (auth && hasCookie && request.nextUrl.pathname !== "/sign-in") {
+  if (auth && hasCookie && (request.nextUrl.pathname !== "/sign-in" || request.method === "GET")) {
     const client = createServerClient(auth.url, auth.publishableKey, {
       cookieOptions: AUTH_COOKIE_OPTIONS,
       global: { fetch: uncachedFetch },

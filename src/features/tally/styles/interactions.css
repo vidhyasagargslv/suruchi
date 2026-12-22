@@ -1,0 +1,212 @@
+@media (hover: hover) and (pointer: fine) {
+  .suruchi nav :is(button, a):hover svg {
+    color: var(--accent-ink);
+  }
+  .suruchi .switch button[aria-pressed="false"]:hover,
+  .suruchi #purchasePair .tabs button[aria-pressed="false"]:hover {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .suruchi .plot:has(.pair.active) .pair:not(.active) i,
+  .suruchi .chart[data-hint] button:not(:hover, :focus-visible, .on) {
+    opacity: 0.8;
+  }
+  .suruchi .legend button:hover {
+    color: var(--accent-ink);
+  }
+  .suruchi .title button:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suruchi {
+    --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+  }
+  .suruchi :is(button, nav a),
+  .suruchi summary,
+  .suruchi .search {
+    transition:
+      background-color 0.16s,
+      border-color 0.16s,
+      color 0.16s,
+      box-shadow 0.18s,
+      opacity 0.18s,
+      transform 0.22s var(--ease-out);
+  }
+  .suruchi .card .line,
+  .suruchi button svg,
+  .suruchi summary svg,
+  .suruchi .swatch,
+  .suruchi .who .avatar,
+  .suruchi summary .avatar,
+  .suruchi .legend i,
+  .suruchi .bar i,
+  .suruchi .share em {
+    transition:
+      color 0.18s,
+      transform 0.22s var(--ease-out),
+      background-color 0.18s;
+  }
+  .suruchi .chart::after {
+    transition:
+      opacity 0.13s,
+      left 0.16s var(--ease-out),
+      bottom 0.16s var(--ease-out),
+      transform 0.16s var(--ease-out);
+  }
+  .suruchi #purchasePair .ring::before {
+    transition:
+      opacity 0.2s,
+      filter 0.18s;
+  }
+  .suruchi .card:active,
+  .suruchi nav :is(button, a):active,
+  .suruchi .switch button:active,
+  .suruchi .tabs button:active,
+  .suruchi .title button:active,
+  .suruchi .top button:active {
+    transform: scale(0.975);
+    transition-duration: 70ms;
+  }
+  .suruchi .row:active,
+  .suruchi .mat:active,
+  .suruchi .topParty:active,
+  .suruchi .item:active {
+    transform: scale(0.994);
+    transition-duration: 70ms;
+  }
+  .suruchi details[open] > .breakdown,
+  .suruchi details[open] > .extra {
+    animation: reveal-detail 0.2s var(--ease-out);
+  }
+  .suruchi dialog[open]::backdrop {
+    animation: veil 0.16s ease-out;
+  }
+  .suruchi dialog[open][data-closing]::backdrop {
+    animation: none;
+    opacity: 0;
+    transition: opacity 210ms ease-out;
+  }
+  @keyframes reveal-detail {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes veil {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .suruchi nav :is(button, a):hover svg {
+    transform: scale(1.1);
+  }
+  .suruchi :is(.row, .item, .topParty, .view-all):is(:hover, :focus-visible) > svg:last-child {
+    transform: translateX(3px);
+    color: var(--text);
+  }
+  .suruchi .title button:hover svg {
+    transform: translateY(2px);
+  }
+  .suruchi .topParty:hover .avatar,
+  .suruchi .row:hover .avatar,
+  .suruchi summary:hover .avatar {
+    transform: scale(1.06);
+  }
+  .suruchi .mat:is(:hover, :focus-visible) .swatch,
+  .suruchi .legend button:hover i {
+    transform: scale(1.25);
+  }
+
+  .suruchi details:not([open]) summary:hover svg {
+    transform: translateX(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suruchi :is(button, nav a),
+  .suruchi .search,
+  .suruchi .pair i {
+    transition: none;
+  }
+  .suruchi :is(button, nav a):active {
+    transform: none;
+  }
+}
+.suruchi .chart[data-edge="start"]::after {
+  left: 0;
+  transform: translateY(0);
+}
+.suruchi .chart[data-edge="end"]::after {
+  left: 100%;
+  transform: translateX(-100%);
+}
+@media (max-width: 380px) {
+  .suruchi .title .tools:has(.switch) {
+    gap: 4px;
+  }
+  .suruchi .title .tools .switch button {
+    padding-inline: 6px;
+  }
+}
+/* A single inset hover surface across balances, rankings and invoices. */
+.suruchi :is(.topParty, .line.item, .row:not(.head, .selected), summary),
+.suruchi #purchasePair .mat {
+  isolation: isolate;
+  position: relative;
+}
+.suruchi :is(.topParty, .line.item, .row:not(.head, .selected), summary)::before,
+.suruchi #purchasePair .mat::before {
+  content: "";
+  position: absolute;
+  inset: 3px -5px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9px;
+  background: var(--row-hover);
+  opacity: 0;
+}
+.suruchi .box details > summary.line::before,
+.suruchi .row:not(.head, .selected)::before {
+  inset: 3px 0;
+}
+.suruchi :is(.topParty, .line.item, .row:not(.head, .selected), summary):is(:hover, :focus-visible),
+.suruchi #purchasePair .mat:is(:hover, :focus-visible, .linked) {
+  background: transparent;
+  border-color: transparent transparent var(--line);
+}
+.suruchi :is(.topParty, .line.item, .row:not(.head, .selected), summary):is(:hover, :focus-visible)::before,
+.suruchi #purchasePair .mat:is(:hover, :focus-visible, .linked)::before {
+  opacity: 1;
+}
+.suruchi .item:is(:hover, :focus-visible) .bar i,
+.suruchi #purchasePair .mat:is(:hover, :focus-visible) .share em {
+  background-color: #da8a12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suruchi :is(.topParty, .line.item, .row:not(.head, .selected), summary)::before,
+  .suruchi #purchasePair .mat::before {
+    transition:
+      opacity 0.17s ease,
+      scale 0.22s var(--ease-out);
+    scale: 0.995 0.96;
+  }
+  .suruchi :is(.topParty, .line.item, .row:not(.head, .selected), summary):is(:hover, :focus-visible)::before,
+  .suruchi #purchasePair .mat:is(:hover, :focus-visible, .linked)::before {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suruchi #purchasePair .mat.linked .swatch {
+    transform: scale(1.25);
+  }
+}

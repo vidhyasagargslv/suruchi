@@ -1,0 +1,32 @@
+@property --purchase-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suruchi .chart button,
+  .suruchi .pair i {
+    transition:
+      height 0.36s ease,
+      opacity 0.18s,
+      border-radius 0.2s,
+      box-shadow 0.18s,
+      background-color 0.18s;
+  }
+  .suruchi .share em,
+  .suruchi .bar i {
+    transition:
+      width 0.36s ease,
+      scale 0.2s var(--ease-out),
+      background-color 0.2s;
+  }
+  .suruchi .meter button {
+    transition:
+      flex-grow 0.36s ease,
+      opacity 0.18s;
+  }
+  .suruchi .item:is(:hover, :focus-visible) .bar i,
+  .suruchi #purchasePair .mat:is(:hover, :focus-visible) .share em {
+    scale: 1 1.16;
+  }
+}

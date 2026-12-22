@@ -1,7 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { hasReportingAccess } from "./reporting-rpc";
+import { redirect, RedirectType } from "next/navigation";
 import { clearLocalAuthCookies, createAuthClient } from "./server";
 import { getAuthConfig } from "./session-config";
 
@@ -24,15 +23,15 @@ export async function signIn(_: { error: string | null }, form: FormData): Promi
           : error.status === 429 ? "Too many attempts. Try again shortly." : "Unable to sign in with those credentials.",
       };
     }
-    if (!data.session || !data.user?.id || !await hasReportingAccess(client)) {
-      try { await client.auth.signOut({ scope: "local" }); } finally { await clearLocalAuthCookies(); }
+    if (!data.session || !data.user?.id || data.user.is_anonymous) {
+      await clearLocalAuthCookies();
       return { error: "Unable to sign in with those credentials." };
     }
   } catch {
     await clearLocalAuthCookies().catch(() => undefined);
     return { error: "Sign-in is temporarily unavailable. Try again." };
   }
-  redirect("/dashboard");
+  redirect("/dashboard", RedirectType.replace);
 }
 
 export async function signOut(): Promise<never> {
@@ -42,5 +41,5 @@ export async function signOut(): Promise<never> {
     catch { /* Still clear this browser's session if Supabase is unreachable. */ }
   }
   await clearLocalAuthCookies();
-  redirect("/sign-in");
+  redirect("/sign-in", RedirectType.replace);
 }

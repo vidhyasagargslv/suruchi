@@ -1,0 +1,59 @@
+.suruchi * {
+  box-sizing: border-box;
+}
+.suruchi {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    14px SuruchiDM,
+    Arial,
+    sans-serif;
+  --row-hover: var(--for-light, #edf3f5) var(--for-dark, #323d42);
+  --ring-veil: var(--for-light, #ffffffad) var(--for-dark, #24211bad);
+  --mut: var(--muted);
+  --line: var(--border);
+  --gold: var(--accent);
+  --red: var(--negative);
+  --green: var(--positive);
+  font-variant-numeric: tabular-nums;
+}
+.suruchi :is(button, nav a),
+.suruchi input {
+  font: inherit;
+  color: inherit;
+}
+.suruchi :is(button, nav a),
+.suruchi summary {
+  cursor: pointer;
+}
+.suruchi :is(button, nav a),
+.suruchi .search {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  font-size: 13px;
+  transition: 0.15s;
+}
+.suruchi :is(button, nav a):hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+.suruchi :is(button, nav a):active {
+  transform: translateY(1px);
+}
+.suruchi :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.suruchi svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  vertical-align: middle;
+}
