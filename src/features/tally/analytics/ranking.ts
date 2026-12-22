@@ -10,6 +10,13 @@ export function slices(rows: RankingRow[], total: string) {
     return { ...row, start, end, percent };
   });
 }
+// The 98-unit radius gives a two-unit separator at the ring’s full size.
+export function ringDash(start: number, end: number) {
+  const span = end - start;
+  const gap = span >= 100 ? 0 : Math.min(100 / (Math.PI * 98), span * 0.2);
+  return (span - gap) + " 100";
+}
+
 export function quantities(lines: InvoiceLine[]) {
   const totals = new Map<string, { quantity: number; unit: string | null; comparable: boolean }>();
   for (const line of lines) {

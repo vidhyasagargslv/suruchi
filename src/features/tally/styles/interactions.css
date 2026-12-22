@@ -1,5 +1,5 @@
 @media (hover: hover) and (pointer: fine) {
-  .suruchi nav :is(button, a):hover svg {
+  .suruchi nav :is(button, a):not(.active):hover svg {
     color: var(--accent-ink);
   }
   .suruchi .switch button[aria-pressed="false"]:hover,
@@ -48,17 +48,8 @@
       transform 0.22s var(--ease-out),
       background-color 0.18s;
   }
-  .suruchi .chart::after {
-    transition:
-      opacity 0.13s,
-      left 0.16s var(--ease-out),
-      bottom 0.16s var(--ease-out),
-      transform 0.16s var(--ease-out);
-  }
-  .suruchi #purchasePair .ring::before {
-    transition:
-      opacity 0.2s,
-      filter 0.18s;
+  .suruchi .chart[data-hint]::after {
+    animation: chart-tip-pop 130ms var(--ease-out);
   }
   .suruchi .card:active,
   .suruchi nav :is(button, a):active,
@@ -144,11 +135,13 @@
 }
 .suruchi .chart[data-edge="start"]::after {
   left: 0;
-  transform: translateY(0);
+  translate: none;
+  transform-origin: left bottom;
 }
 .suruchi .chart[data-edge="end"]::after {
   left: 100%;
-  transform: translateX(-100%);
+  translate: -100%;
+  transform-origin: right bottom;
 }
 @media (max-width: 380px) {
   .suruchi .title .tools:has(.switch) {

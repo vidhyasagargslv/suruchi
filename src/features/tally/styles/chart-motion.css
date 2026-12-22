@@ -26,27 +26,17 @@
 .suruchi .amt b {
   display: inline-block;
 }
-.suruchi button.card:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--surface) 65%, var(--row-hover));
-  border-color: color-mix(in srgb, var(--border) 60%, var(--muted) 40%);
-  box-shadow: 0 3px 10px #2538330c;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .suruchi button.card:hover {
-    transform: translateY(-1px);
-  }
-}
 .suruchi .chart {
   position: relative;
 }
-.suruchi .chart::after {
+.suruchi .chart[data-hint]::after {
   content: attr(data-hint) / "";
   position: absolute;
   pointer-events: none;
   left: clamp(min(96px, 50%), var(--tip-x, 50%), max(50%, 100% - 96px));
   bottom: calc(var(--tip-height, 0%) + 7px);
-  opacity: 0;
-  transform: translate(-50%, 4px);
+  translate: -50%;
+  transform-origin: center bottom;
   font: 12px SuruchiDM;
   white-space: nowrap;
   padding: 6px 10px;
@@ -56,27 +46,14 @@
   border-radius: 10px;
   box-shadow: 0 3px 12px #5c41141a;
 }
-.suruchi .chart[data-hint]::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
+@keyframes chart-tip-pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
 }
 .suruchi #purchasePair .ring {
   position: relative;
-}
-.suruchi #purchasePair .ring::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    var(--ring-veil) 0 var(--from, 0%),
-    transparent var(--from, 0%) var(--to, 100%),
-    var(--ring-veil) var(--to, 100%) 100%
-  );
-  opacity: 0;
-}
-.suruchi #purchasePair .ring.tracking::before {
-  opacity: 1;
 }
 .suruchi #purchasePair .ring div {
   position: relative;

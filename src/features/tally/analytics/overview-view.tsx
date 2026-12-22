@@ -11,6 +11,7 @@ import { OverdueStatus } from "../components/overdue-status";
 import type { OverviewReport, Period } from "../contracts";
 import { reports, detailReports } from "../reports";
 import { Comparison } from "./comparison";
+import { trackCardHover } from "./card-hover";
 import { olderThanDay, comparison } from "./report-format";
 
 export function OverviewReportView({
@@ -36,6 +37,9 @@ export function OverviewReportView({
             <button
               className="card"
               key={key}
+              onPointerEnter={trackCardHover}
+              onPointerLeave={trackCardHover}
+              onPointerCancel={trackCardHover}
               onClick={() => router.push("/dashboard/" + key + "?period=" + period)}
             >
               <span className="line">

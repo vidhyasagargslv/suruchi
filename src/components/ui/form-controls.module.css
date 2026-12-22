@@ -61,12 +61,12 @@
   color: var(--text);
 }
 
-button.liquid {
+.liquid {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   justify-content: center;
-  background: color-mix(in srgb, var(--accent) 45%, white);
+  background: var(--accent);
   border: 1px solid var(--accent-border);
   color: var(--on-accent);
   font-weight: 700;
@@ -81,7 +81,7 @@ button.liquid {
   inset: 0 auto auto 0;
   width: 200%;
   height: 150%;
-  background: linear-gradient(to bottom, var(--accent-soft), var(--accent) 26%);
+  background: linear-gradient(to bottom, #fff2c6, #ffe57a 26%, #ffd04a);
   mask: url("./wave.svg") center / 100% 100% no-repeat;
   transform: translate(-45%, 68%);
   transition: transform var(--wave-duration, 420ms) ease-in-out;

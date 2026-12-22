@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/ui/feedback";
 import type { InvoiceReport, RankingRow } from "../contracts";
 import { money } from "../format";
-import { slices } from "./ranking";
+import { ringDash, slices } from "./ranking";
 
 const colors = [
   "#eaa52e",
@@ -17,49 +17,6 @@ const colors = [
   "#515e59",
 ];
 
-function ringBackground(bounds: number[]) {
-  const stops = bounds
-    .map((end, i) => {
-      const start = bounds[i - 1] ?? 0;
-      const edge = end - Math.min(0.28, (end - start) * 0.2);
-      return (
-        colors[i % colors.length] + " " + start + "% " + edge + "%, var(--surface) " + edge + "% " + end + "%"
-      );
-    })
-    .join(",");
-  return (
-    "conic-gradient(transparent var(--purchase-sweep,360deg),var(--chart-track) 0),conic-gradient(" +
-    stops +
-    ",var(--chart-track) 0)"
-  );
-}
-function useRingMotion(edges: string) {
-  const ref = useRef<HTMLDivElement>(null);
-  const previous = useRef<number[]>([]);
-  useLayoutEffect(() => {
-    const ring = ref.current;
-    const from = previous.current;
-    const to = edges ? edges.split(",").map(Number) : [];
-    previous.current = to;
-    if (!ring || !from.length || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    const start = performance.now();
-    let id = 0;
-    function paint(now: number) {
-      const t = Math.min(1, Math.max(0, (now - start) / 360));
-      const p = t * t * (3 - 2 * t);
-      const bounds = Array.from(
-        { length: Math.max(from.length, to.length) },
-        (_, i) => (from[i] ?? 100) * (1 - p) + (to[i] ?? 100) * p,
-      );
-      if (!ring) return;
-      ring.style.background = ringBackground(t === 1 ? to : bounds);
-      if (t < 1) id = requestAnimationFrame(paint);
-    }
-    paint(start);
-    return () => cancelAnimationFrame(id);
-  }, [edges]);
-  return ref;
-}
 export function PurchaseMix({
   report,
   items,
@@ -71,7 +28,6 @@ export function PurchaseMix({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const rows = slices(report.ranking, report.rankTotal);
-  const ring = useRingMotion(items ? rows.map((row) => row.end).join(",") : "");
   if (!rows.length) return <EmptyState>No purchases in this range.</EmptyState>;
   if (!items)
     return (
@@ -104,21 +60,14 @@ export function PurchaseMix({
       </>
     );
   const selected = hover === null ? undefined : rows[hover];
-  const boundaries = rows.map((row) => row.end);
-  const background = ringBackground(boundaries);
+  const covered = rows[rows.length - 1].end;
   return (
     <div className="mix">
       <div
-        ref={ring}
         className={selected ? "ring tracking" : "ring"}
-        style={
-          {
-            background,
-            "--from": (selected?.start ?? 0) + "%",
-            "--to": (selected?.end ?? 100) + "%",
-          } as CSSProperties
-        }
         onMouseMove={(e) => {
+          // Keep the expanded stroke interactive beyond the original radius.
+          if (e.target instanceof SVGCircleElement) return;
           const box = e.currentTarget.getBoundingClientRect(),
             dx = e.clientX - box.left - box.width / 2,
             dy = e.clientY - box.top - box.height / 2,
@@ -130,7 +79,44 @@ export function PurchaseMix({
         }}
         onMouseLeave={() => setHover(null)}
       >
-        <div>
+        <svg viewBox="0 0 224 224" fill="none" strokeWidth="28" aria-hidden="true">
+          <g transform="rotate(-90 112 112)">
+            {rows.map((row, i) => (
+              <circle
+                key={row.key}
+                className={selected === row ? "ring-active" : undefined}
+                cx="112"
+                cy="112"
+                r="98"
+                pathLength="100"
+                stroke={colors[i % colors.length]}
+                strokeDasharray={ringDash(row.start, row.end)}
+                strokeDashoffset={-row.start}
+                opacity={selected && selected !== row ? 0.32 : 1}
+              />
+            ))}
+            <circle
+              cx="112"
+              cy="112"
+              r="98"
+              pathLength="100"
+              stroke="var(--chart-track)"
+              strokeDasharray={ringDash(covered, 100)}
+              strokeDashoffset={-covered}
+            />
+            <circle
+              className="ring-sweep"
+              cx="112"
+              cy="112"
+              r="98"
+              pathLength="100"
+              stroke="var(--chart-track)"
+              strokeDasharray="100 100"
+              strokeDashoffset="-100"
+            />
+          </g>
+        </svg>
+        <div className="ring-label" key={selected ? "material:" + selected.key : "total"}>
           <small>{selected?.name ?? "Total spend"}</small>
           <b>{money(selected?.amount ?? report.rankTotal, report.currency)}</b>
         </div>

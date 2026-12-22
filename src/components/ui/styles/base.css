@@ -10,7 +10,6 @@
     Arial,
     sans-serif;
   --row-hover: var(--for-light, #edf3f5) var(--for-dark, #323d42);
-  --ring-veil: var(--for-light, #ffffffad) var(--for-dark, #24211bad);
   --mut: var(--muted);
   --line: var(--border);
   --gold: var(--accent);

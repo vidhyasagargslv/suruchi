@@ -13,7 +13,7 @@ export function useReportMotion(kind: string, ready: boolean, period?: number) {
     const animations: Animation[] = [];
     const select = (selector: string) => Array.from(el.querySelectorAll<HTMLElement>(selector));
     const animate = (
-      node: HTMLElement,
+      node: Element,
       frames: Keyframe[],
       duration: number,
       delay: number,
@@ -86,11 +86,11 @@ export function useReportMotion(kind: string, ready: boolean, period?: number) {
       select(".meter").forEach((bar) =>
         animate(bar, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], 740, 100),
       );
-      const ring = select(".ring")[0];
+      const ring = el.querySelector(".ring-sweep");
       if (ring) {
         const sweep = animate(
           ring,
-          [{ "--purchase-sweep": "0deg" }, { "--purchase-sweep": "360deg" }],
+          [{ strokeDashoffset: 0 }, { strokeDashoffset: -100 }],
           960,
           150,
           "cubic-bezier(.32,.08,.22,1)",

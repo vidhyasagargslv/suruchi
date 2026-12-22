@@ -50,9 +50,6 @@
   color: var(--text);
   font-weight: bold;
 }
-.suruchi nav :is(button, a).active svg {
-  color: var(--accent-ink);
-}
 .suruchi nav span {
   margin-left: auto;
   font-size: 12px;

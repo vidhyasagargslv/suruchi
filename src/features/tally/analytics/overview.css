@@ -7,12 +7,50 @@
   gap: 14px;
 }
 .suruchi .card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --card-highlight: color-mix(in srgb, var(--surface) 40%, var(--row-hover));
   display: block;
   text-align: left;
   border-radius: 17px;
   padding: 18px clamp(12px, 1.35vw, 24px);
   border-color: var(--line);
   box-shadow: 0 2px 5px #40310004;
+}
+.suruchi button.card:is(:hover, :focus-visible) {
+  background: var(--card-highlight);
+  border-color: color-mix(in srgb, var(--border) 60%, var(--muted) 40%);
+  box-shadow: 0 3px 10px #2538330c;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .suruchi button.card:hover:not(:focus-visible) {
+    background: var(--surface);
+  }
+  .suruchi .card[data-hover]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--card-highlight);
+  }
+  .suruchi .card[data-hover="enter"]::before {
+    animation: card-enter 200ms ease-out;
+  }
+  .suruchi .card[data-hover="exit"]::before {
+    animation: card-exit 100ms ease-in forwards;
+  }
+}
+@keyframes card-enter {
+  from {
+    translate: var(--card-edge);
+  }
+}
+@keyframes card-exit {
+  to {
+    translate: var(--card-edge);
+  }
 }
 
 .suruchi .card .line {
