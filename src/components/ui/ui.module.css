@@ -75,37 +75,48 @@
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border, #e9e9e3);
-  border-radius: 1.125rem;
+  border-radius: var(--radius-lg);
   background: var(--surface, white);
   color: var(--text, #24251f);
   box-shadow: var(--shadow, 0 1.5rem 4rem #19160b26);
 }
-.dialog::backdrop { background: var(--overlay, #19160b66); }
+.dialog::backdrop {
+  background: var(--overlay, #19160b66);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog::backdrop { transition: opacity 160ms ease-out; }
+  .dialog[data-motion="closing"]::backdrop { opacity: 0; }
+  @starting-style {
+    .dialog[open]::backdrop { opacity: 0; }
+  }
+}
 .dialog[data-variant="drawer"] {
-  inset: 0 0 0 auto;
+  --dialog-edge: inline-end;
+  inset-block: 0;
+  inset-inline: auto 0;
+  transform-origin: right center;
   max-height: 100dvh;
   height: 100dvh;
   margin: 0;
-  border-radius: 1.125rem 0 0 1.125rem;
+  border-radius: 0;
+  border-start-start-radius: var(--radius-lg);
+  border-end-start-radius: var(--radius-lg);
 }
+.dialog[data-variant="drawer"]:dir(rtl) { transform-origin: left center; }
 .dialogHeader { display: flex; gap: .75rem; align-items: center; justify-content: space-between; margin-block-end: 1rem; }
 .dialogHeader h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
 .dialogHeader button { font-size: 1.5rem; line-height: 1; }
 @media (max-width: 38rem) {
-  .dialog[data-variant="drawer"] {
+  .dialog[data-variant="drawer"], .dialog[data-variant="drawer"]:dir(rtl) {
+    --dialog-edge: bottom;
     inset: auto 0 0;
+    transform-origin: center bottom;
     width: 100%;
     max-width: none;
     height: auto;
     max-height: 85dvh;
-    border-radius: 1.125rem 1.125rem 0 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dialog[open] { animation: dialog-enter 145ms ease-out both; }
-  @keyframes dialog-enter {
-    from { opacity: 0; transform: translateY(.35rem); }
-    to { opacity: 1; transform: translateY(0); }
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 }
 

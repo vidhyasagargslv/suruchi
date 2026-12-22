@@ -17,3 +17,9 @@ The component gallery at `/components` is the reference for variants and sample 
 - Reduced motion renders the final state without count-ups or slide animations. Components must remain functional if animation is disabled.
 
 No Supabase or dashboard state is needed to use these components.
+
+### Dialogs
+
+- The modal grows in from 93% scale with at most 20px of travel toward its trigger, then reverses on close. The side drawer and mobile sheet use 98% scale and 28px of travel from their edge.
+- The entry spring uses stiffness **430**, damping **37**, and mass **0.82**. Exit uses **520**, **43**, and **0.8** for a slightly quicker settle without a visible bounce. Opacity and the backdrop fade separately.
+- Keep the native dialog open until the exit finishes so background content stays inert. Escape and the close button use the same exit, then restore trigger focus. Reduced motion closes immediately.
