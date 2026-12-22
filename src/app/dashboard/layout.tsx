@@ -27,7 +27,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       </main>
     );
   }
-  const scope = [auth.scope.userId, auth.scope.tenantId, auth.scope.companyId].join(":");
+  const scope = [auth.scope.userId, auth.scope.companyId].join(":");
   return (
     <TallyQueryProvider key={scope} scope={scope}>
       <MotionProvider><DashboardShell>{children}</DashboardShell></MotionProvider>

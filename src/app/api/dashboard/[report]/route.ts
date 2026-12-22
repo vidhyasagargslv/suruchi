@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getReportingAccess } from "@/lib/auth/reporting-access";
 import { allowsReportOrigin, isReportKind, parseInvoice, parseOutstanding, parsePeriod, toRecord } from "@/features/tally/filters";
 import { ReportingConfigurationError } from "@/features/tally/server/db";
-import { readInvoice, readInvoices, readOutstanding, readOverview } from "@/features/tally/server/reports";
+import { readInvoice, readInvoices, readOutstanding, readOverview, ReportingWorkspaceError } from "@/features/tally/server/reports";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,19 +54,20 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
     }
     const filters = toRecord(values);
     switch (report) {
-      case "overview": return reply(await readOverview(access.scope, parsePeriod(filters)));
-      case "sales": return reply(await readInvoices(access.scope, "sales_invoice", parsePeriod(filters)));
-      case "purchases": return reply(await readInvoices(access.scope, "purchase_invoice", parsePeriod(filters)));
-      case "receivables": return reply(await readOutstanding(access.scope, "receivable", parseOutstanding(filters)));
-      case "payables": return reply(await readOutstanding(access.scope, "payable", parseOutstanding(filters)));
+      case "overview": return reply(await readOverview(access.scope.companyId, parsePeriod(filters)));
+      case "sales": return reply(await readInvoices(access.scope.companyId, "sales_invoice", parsePeriod(filters)));
+      case "purchases": return reply(await readInvoices(access.scope.companyId, "purchase_invoice", parsePeriod(filters)));
+      case "receivables": return reply(await readOutstanding(access.scope.companyId, "receivable", parseOutstanding(filters)));
+      case "payables": return reply(await readOutstanding(access.scope.companyId, "payable", parseOutstanding(filters)));
       case "invoice": {
         const selected = parseInvoice(filters);
         if (!selected) return reply({ error: "Invalid invoice filter." }, 400);
-        const invoice = await readInvoice(access.scope, selected);
+        const invoice = await readInvoice(access.scope.companyId, selected);
         return invoice ? reply(invoice) : reply({ error: "Invoice not found." }, 404);
       }
     }
   } catch (error) {
+    if (error instanceof ReportingWorkspaceError) return reply({ error: "The reporting workspace could not be resolved." }, 403);
     if (error instanceof ReportingConfigurationError) return reply({ error: "The read-only database connection is not configured." }, 503);
     // Never log financial records, search terms, credentials or database errors.
     console.error("[dashboard] report request failed", { report });

@@ -6,10 +6,9 @@ export function normalizeUuid(raw?: string): string | null {
   return value && uuidPattern.test(value) && value !== nilUuid ? value : null;
 }
 
-export function readReportingConfig(env: { TALLY_TENANT_ID?: string; TALLY_COMPANY_ID?: string; TALLY_ALLOWED_USER_IDS?: string }) {
-  const tenantId = normalizeUuid(env.TALLY_TENANT_ID);
+export function readReportingConfig(env: { TALLY_COMPANY_ID?: string; TALLY_ALLOWED_USER_IDS?: string }) {
   const companyId = normalizeUuid(env.TALLY_COMPANY_ID);
   const allowed = env.TALLY_ALLOWED_USER_IDS?.split(",").map(normalizeUuid) ?? [];
-  if (!tenantId || !companyId || !allowed.length || !allowed.every((id): id is string => id !== null)) return null;
-  return { tenantId, companyId, allowedUserIds: new Set(allowed) };
+  if (!companyId || !allowed.length || !allowed.every((id): id is string => id !== null)) return null;
+  return { companyId, allowedUserIds: new Set(allowed) };
 }
