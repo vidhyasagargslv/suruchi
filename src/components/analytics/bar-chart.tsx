@@ -10,13 +10,15 @@ export interface BarChartProps {
   points: readonly ChartPoint[];
   formatValue?: (value: number) => string;
   interactive?: boolean;
+  selectedPointId?: string | null;
+  onPointSelect?: (id: string | null) => void;
   animate?: boolean;
   emptyMessage?: string;
 }
 
 /** Render single or grouped series on one shared scale. Missing values are not zero. */
 export function BarChart({
-  label, series, points, formatValue = formatNumber, interactive = false, animate = false,
+  label, series, points, formatValue = formatNumber, interactive = false, selectedPointId, onPointSelect, animate = false,
   emptyMessage = "No chart data yet.",
 }: BarChartProps) {
   const { low, high, hasData, values } = getBarValues(points, series);
@@ -26,14 +28,14 @@ export function BarChart({
   }
 
   const renderedSeries = series.map(({ id, label, tone }, index) => ({ id, label, color: chartColor(index, tone) }));
-  const renderedPoints = points.map(({ id, label }, pointIndex) => ({
+  const renderedPoints = points.map(({ id, label, displayValues }, pointIndex) => ({
     id,
     label,
     bars: series.map(({ id }, seriesIndex) => {
       const value = values[pointIndex][seriesIndex];
       return {
         id,
-        display: value === null ? "Not available" : formatValue(value),
+        display: displayValues?.[id] ?? (value === null ? "Not available" : formatValue(value)),
         height: value === null ? 0 : barGeometry(value, low, high),
         negative: value !== null && value < 0,
       };
@@ -49,7 +51,7 @@ export function BarChart({
           <li key={id}><span className={styles.swatch} style={{ background: color }} aria-hidden="true" />{label}</li>
         ))}
       </ul>
-      {interactive ? <InteractiveBars {...grid} /> : <div aria-hidden="true"><BarGrid {...grid} /></div>}
+      {interactive ? <InteractiveBars {...grid} selectedPointId={selectedPointId} onPointSelect={onPointSelect} /> : <div aria-hidden="true"><BarGrid {...grid} /></div>}
       <details className={styles.chartDetails}>
         <summary>View chart data</summary>
         <div className={styles.tableViewport}>

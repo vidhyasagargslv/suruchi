@@ -4,10 +4,21 @@ import { useState } from "react";
 import { BarGrid, type BarGridProps } from "./bar-grid";
 import styles from "./analytics.module.css";
 
-export function InteractiveBars(props: BarGridProps) {
-  const [pinned, setPinned] = useState<string | null>(null);
+interface InteractiveBarProps extends BarGridProps {
+  selectedPointId?: string | null;
+  onPointSelect?: (id: string | null) => void;
+}
+
+export function InteractiveBars({ selectedPointId, onPointSelect, ...props }: InteractiveBarProps) {
+  const [localPinned, setLocalPinned] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
+  const controlled = selectedPointId !== undefined;
+  const pinned = controlled ? selectedPointId : localPinned;
+  const select = (next: string | null) => {
+    if (!controlled) setLocalPinned(next);
+    onPointSelect?.(next);
+  };
   const active = props.points.find(({ id }) => id === (hovered ?? focused ?? pinned));
 
   return (
@@ -17,10 +28,10 @@ export function InteractiveBars(props: BarGridProps) {
         interaction={{
           active: active?.id ?? null,
           pinned,
-          onSelect: (id) => setPinned((current) => current === id ? null : id),
+          onSelect: (id) => select(pinned === id ? null : id),
           onHover: setHovered,
           onFocus: setFocused,
-          onClear: () => setPinned(null),
+          onClear: () => select(null),
         }}
       />
       <p className={styles.chartReadout} aria-hidden="true">

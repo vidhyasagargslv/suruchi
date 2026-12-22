@@ -1,6 +1,6 @@
 # Suruchi
 
-Next.js App Router and strict TypeScript scaffold for Suruchi. This phase delivers reusable UI components and a catalogue of their visual states. The dashboard is not wired to live data yet.
+Next.js App Router and strict TypeScript scaffold for Suruchi. This phase delivers reusable UI components and a catalogue of their visual states. The owner dashboard is available at `/dashboard` after its private reporting access is configured.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ Suruchi is configured to work with the existing **Tally** project. Copy `.env.ex
 npm run supabase:check
 ```
 
-This verifies the project URL and publishable key against the Supabase API without querying table rows. The server client is initialized on demand with the publishable key. No database migration, Auth flow, or reporting permissions are set up by this change. Add authenticated, appropriately scoped database access before connecting private Tally records.
+This verifies the project URL and publishable key without querying finance records. The dashboard uses Supabase Auth for sign-in and a distinct, TLS-verified, read-only PostgreSQL connection on the server for reports. See [Dashboard operation](docs/dashboard-operation.md) for the required access setup. No live role, permission, user or migration is provisioned by the app.
 
 The pinned Supabase CLI is initialized in `supabase/`. See the [local database guide](supabase/README.md) before using any remote migration command, and the [dashboard plan and data audit](docs/dashboard-plan.md) before wiring reports.
 

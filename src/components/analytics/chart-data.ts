@@ -32,6 +32,8 @@ export interface ChartPoint {
   id: string;
   label: string;
   values: Readonly<Record<string, number>>;
+  /** Optional exact labels when visual geometry uses approximate numbers. */
+  displayValues?: Readonly<Record<string, string>>;
 }
 
 export interface RenderedSeries {

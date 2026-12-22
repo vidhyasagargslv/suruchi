@@ -1,0 +1,40 @@
+.stack { display: grid; gap: 0.9rem; min-inline-size: 0; }
+.overviewGrid, .detailsGrid { display: grid; align-items: start; gap: 0.9rem; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.detailsGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.panel { min-inline-size: 0; padding: clamp(0.75rem, 2.3vw, 1.3rem); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.panelHeading, .balanceList li, .inline, .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.55rem; }
+.panelHeading { margin: 0 0 0.65rem; }
+.panelHeading h3, .panelHeading p { margin: 0; }
+.panelHeading p, .muted, .balanceList small, .invoiceDetails summary small, .invoiceMeta dt, .lines caption { color: var(--muted); font-size: 0.8125rem; }
+.panelHeading a { font-size: 0.875rem; color: var(--accent-ink); }
+.muted { margin-block: 0.25rem; }
+.balanceList { margin: 0; list-style: none; padding: 0; }
+.balanceList li { border-top: 1px solid var(--border); padding: 0.65rem 0; overflow-wrap: anywhere; }
+.balanceList li:last-child { padding-bottom: 0; }
+.balanceList li > :last-child { text-align: end; }
+.balanceList small { display: block; margin-block-start: 0.15rem; }
+.balanceList a { color: var(--text); font-weight: 700; }
+.warning { margin-block: 0.4rem; color: var(--warning); font-size: 0.8125rem; font-weight: 600; }
+.balanceList .overdue { color: var(--negative); }
+
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; }
+.filters label { display: grid; gap: 0.3rem; min-inline-size: 0; font-size: 0.875rem; font-weight: 600; }
+.filters select { max-inline-size: 100%; font: inherit; padding: 0.45rem; color: var(--text); background: var(--surface); border: 1px solid var(--control-border); border-radius: 0.5rem; }
+
+.invoiceDetails { border-top: 1px solid var(--border); padding: 0; }
+.invoiceDetails summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto; gap: 0.45rem; align-items: center; padding: 0.7rem 0.25rem; cursor: pointer; overflow-wrap: anywhere; }
+.invoiceDetails summary::-webkit-details-marker { display: none; }
+.invoiceDetails summary > strong { text-align: end; }
+.invoiceDetails summary small { display: block; }
+.invoiceDetails[open] summary svg { transform: rotate(90deg); }
+.invoiceBody { background: var(--surface-subtle); border-radius: 0.65rem; padding: 0.7rem; }
+.invoiceMeta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.15rem; margin: 0 0 0.6rem; }
+.invoiceMeta dd { margin: 0; overflow-wrap: anywhere; }
+.tableViewport { overflow-x: auto; }
+.lines { inline-size: 100%; border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
+.lines caption { text-align: start; padding-block: 0.3rem; }
+.lines th, .lines td { text-align: start; padding: 0.45rem 0.35rem; border-top: 1px solid var(--border); }
+.lines td:last-child, .lines thead th:last-child { text-align: end; }
+.pagination { margin-block-start: 0.7rem; padding-block-start: 0.65rem; border-top: 1px solid var(--border); font-size: 0.875rem; }
+
+@media (max-width: 54rem) { .overviewGrid, .detailsGrid { grid-template-columns: minmax(0, 1fr); } }

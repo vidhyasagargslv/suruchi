@@ -12,6 +12,7 @@ export default function HomePage() {
         <p className={styles.description}>
           Browse the reusable components and visual states from the Suruchi prototype.
         </p>
+        <Link href="/dashboard" className={styles.link}>Open dashboard <span aria-hidden="true">→</span></Link>{" "}
         <Link href="/components" className={styles.link}>
           View components <span aria-hidden="true">→</span>
         </Link>
