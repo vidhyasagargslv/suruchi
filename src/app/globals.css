@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+  --font-sans: "DM Sans Variable", Arial, system-ui, sans-serif;
+  --background: #f8f6ee;
+  --surface: #fff;
+  --surface-subtle: #f7f7f4;
+  --text: #24251f;
+  --text-hover: #41423a;
+  --muted: #696a61;
+  --border: #e9e9e3;
+  --control-border: #76776c;
+  --accent: #eca121;
+  --accent-ink: #80531c;
+  --focus: #98600a;
+  --positive: #24765a;
+  --negative: #bb492f;
+  --warning: #8b5a0a;
+  --radius: 12px;
+  --shadow: 0 4px 14px #53441d10;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 400 0.9375rem/1.5 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button:not(:disabled),
+select:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+}
