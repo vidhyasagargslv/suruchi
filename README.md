@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [the component catalogue](http://localhost:3000/components). The catalogue uses example data only.
+Open [the component catalogue](http://localhost:3000/components). The catalogue uses example data only. Use its Theme control to preview System, Light, or Dark, and see the [design-system guide](docs/design-system.md) for tokens and motion conventions.
 
 ## Checks
 

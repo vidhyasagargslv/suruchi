@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Reveal } from "@/components/motion/reveal";
 import { Avatar, type AvatarTone } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
@@ -71,7 +72,7 @@ export function BalanceTable({
   const columns = [{ key: "outstanding", name: "Outstanding" }, { key: "overdue", name: "Overdue" }] as const;
 
   return (
-    <section className={styles.balanceTable} aria-labelledby={title}>
+    <Reveal as="section" className={styles.balanceTable} aria-labelledby={title}>
       <div className={styles.toolbar}>
         <h3 id={title}>{partyLabel} balances</h3>
         <div className={styles.filters}>
@@ -144,6 +145,6 @@ export function BalanceTable({
       <p className={styles.tableSummary} aria-live="polite">
         {formatQuantity(visible.length)} of {formatQuantity(rows.length)} balances shown
       </p>
-    </section>
+    </Reveal>
   );
 }

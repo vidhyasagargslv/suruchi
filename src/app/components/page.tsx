@@ -11,6 +11,7 @@ import { PartyDetails } from "@/components/finance/party-details";
 import { RankingList } from "@/components/finance/ranking-list";
 import { GheePour, Sidebar, SyncStatus, WorkspaceHeader } from "@/components/shell";
 import type { NavigationGroup } from "@/components/shell";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -19,6 +20,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { balanceRows, formatMoney, invoice, materialShares, periods, points, ranking, series } from "./examples";
 import styles from "./page.module.css";
+import { MotionExamples } from "./motion-examples";
 
 export const metadata: Metadata = { title: "Component library" };
 
@@ -35,15 +37,43 @@ const groups: readonly NavigationGroup[] = [
   },
 ];
 
+const swatches = [
+  { label: "Page", token: "--background" },
+  { label: "Surface", token: "--surface" },
+  { label: "Ink", token: "--text" },
+  { label: "Muted", token: "--muted" },
+  { label: "Accent", token: "--accent" },
+  { label: "Success", token: "--positive" },
+  { label: "Warning", token: "--warning" },
+  { label: "Danger", token: "--negative" },
+] as const;
+
 export default function ComponentGallery() {
   return (
     <main className={styles.shell}>
       <header className={styles.header}>
-        <Link href="/" className={styles.back}>Suruchi</Link>
+        <div className={styles.headerTop}>
+          <Link href="/" className={styles.back}>Suruchi</Link>
+          <ThemeToggle />
+        </div>
         <h1>Component library</h1>
         <p>Reusable UI from the owner dashboard prototype. All records here are fictional examples, not live business data.</p>
       </header>
       <div className={styles.gallery}>
+        <section className={styles.section} aria-labelledby="design-system">
+          <h2 id="design-system">Design system</h2>
+          <p className={styles.description}>
+            Components share the same color roles, type, spacing, and focus styles in light and dark.
+          </p>
+          <ul className={styles.swatches}>
+            {swatches.map(({ label, token }) => (
+              <li key={token}>
+                <span className={styles.swatch} aria-hidden="true" style={{ background: `var(${token})` }} />
+                <span>{label} <code>{token}</code></span>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className={styles.section} aria-labelledby="shell-components">
           <h2 id="shell-components">Navigation and illustration</h2>
           <div className={styles.stack}>
@@ -90,21 +120,22 @@ export default function ComponentGallery() {
           <AnalyticsSection title="Examples" description="Series and values are supplied as props." actions={<PeriodSelector options={periods} defaultValue="month" />}>
             <div className={styles.stack}>
               <MetricGrid>
-                <MetricCard label="Receivables" value={formatMoney(63500)} detail="Across 2 customers" emphasis />
-                <MetricCard label="Settled" value={formatMoney(12000)} detail="In this example" tone="positive" />
-                <MetricCard label="Overdue" value={formatMoney(12000)} detail="1 invoice" tone="negative" />
+                <MetricCard label="Receivables" value={63500} format="inr" animate detail="Across 2 customers" emphasis />
+                <MetricCard label="Settled" value={12000} format="inr" animate detail="In this example" tone="positive" />
+                <MetricCard label="Overdue" value={12000} format="inr" animate detail="1 invoice" tone="negative" />
               </MetricGrid>
-              <SummaryPanel primary={{ label: "Outstanding", value: formatMoney(63500) }} metrics={[
-                { label: "Current", value: formatMoney(51500) },
-                { label: "Overdue", value: formatMoney(12000), tone: "negative" },
+              <SummaryPanel animate primary={{ label: "Outstanding", value: 63500, format: "inr" }} metrics={[
+                { label: "Current", value: 51500, format: "inr" },
+                { label: "Overdue", value: 12000, format: "inr", tone: "negative" },
               ]} />
               <BarChart label="Sales and purchases" series={series} points={points} formatValue={formatMoney} interactive animate />
-              <BarChart label="Sales trend" series={series.slice(0, 1)} points={points} formatValue={formatMoney} />
+              <MotionExamples />
+              <BarChart animate label="Sales trend" series={series.slice(0, 1)} points={points} formatValue={formatMoney} />
               <div className={styles.grid}>
-                <ShareBreakdown label="Purchase mix" items={materialShares} formatValue={formatMoney} variant="donut" animate />
-                <ShareBreakdown label="Purchase share" items={materialShares} formatValue={formatMoney} variant="bars" />
+                <ShareBreakdown label="Purchase mix" items={materialShares} format="inr" variant="donut" animate />
+                <ShareBreakdown label="Purchase share" items={materialShares} format="inr" variant="bars" animate />
               </div>
-              <ShareBreakdown label="Purchase share (stacked)" items={materialShares} formatValue={formatMoney} variant="stacked" />
+              <ShareBreakdown label="Purchase share (stacked)" items={materialShares} format="inr" variant="stacked" animate />
             </div>
           </AnalyticsSection>
         </section>

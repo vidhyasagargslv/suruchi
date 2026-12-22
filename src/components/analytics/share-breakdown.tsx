@@ -1,5 +1,8 @@
 import type { CSSProperties } from "react";
-import { chartColor, finiteValue, formatNumber, formatPercentage, getDonutFill, type ChartTone } from "./chart-data";
+import { Reveal } from "@/components/motion/reveal";
+import { CountUp } from "./count-up";
+import { formatMetricNumber, type MetricNumberFormat } from "./metric-format";
+import { chartColor, finiteValue, formatPercentage, getDonutFill, type ChartTone } from "./chart-data";
 import styles from "./analytics.module.css";
 
 export interface ShareItem {
@@ -15,6 +18,7 @@ export interface ShareBreakdownProps {
   items: readonly ShareItem[];
   variant?: "donut" | "bars" | "stacked";
   totalLabel?: string;
+  format?: MetricNumberFormat;
   formatValue?: (value: number) => string;
   animate?: boolean;
   emptyMessage?: string;
@@ -22,7 +26,7 @@ export interface ShareBreakdownProps {
 
 /** Renders a composition of non-negative values; zero-sized categories remain in its list. */
 export function ShareBreakdown({
-  label, items, variant = "donut", totalLabel = "Total", formatValue = formatNumber,
+  label, items, variant = "donut", totalLabel = "Total", format = "decimal", formatValue,
   animate = false, emptyMessage = "No breakdown data yet.",
 }: ShareBreakdownProps) {
   const visibleItems = items.filter(({ value }) => finiteValue(value) !== null && value >= 0);
@@ -38,10 +42,10 @@ export function ShareBreakdown({
   }));
   const filledSegments = segments.filter(({ share }) => share > 0);
   const fill = getDonutFill(filledSegments);
-  const displayTotal = formatValue(total);
-
-  return (
-    <figure className={styles.chart} data-animate={animate || undefined}>
+  const formatAmount = formatValue ?? ((value: number) => formatMetricNumber(value, format));
+  const displayTotal = animate && !formatValue ? <CountUp value={total} format={format} /> : formatAmount(total);
+  const content = (
+    <>
       <figcaption>{label}</figcaption>
       <div className={styles.breakdown} data-variant={variant}>
         {variant === "donut" ? (
@@ -68,7 +72,7 @@ export function ShareBreakdown({
             <li key={id} className={styles.shareRow}>
               <span className={styles.swatch} style={{ background: color }} aria-hidden="true" />
               <div className={styles.shareName}><strong>{label}</strong>{detail && <small>{detail}</small>}</div>
-              <div className={styles.shareAmount}><strong>{formatValue(value)}</strong><small>{formatPercentage(share)}</small></div>
+              <div className={styles.shareAmount}><strong>{formatAmount(value)}</strong><small>{formatPercentage(share)}</small></div>
               {variant === "bars" && (
                 <div className={styles.shareTrack} aria-hidden="true">
                   <span style={{ "--share-width": `${share * 100}%`, background: color } as CSSProperties} />
@@ -78,6 +82,9 @@ export function ShareBreakdown({
           ))}
         </ul>
       </div>
-    </figure>
+    </>
   );
+  return animate ? (
+    <Reveal as="figure" className={styles.chart}>{content}</Reveal>
+  ) : <figure className={styles.chart}>{content}</figure>;
 }

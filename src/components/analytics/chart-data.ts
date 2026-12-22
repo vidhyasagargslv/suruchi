@@ -1,14 +1,14 @@
 export type ChartTone = "gold" | "slate" | "green" | "blue" | "terracotta" | "violet" | "sage" | "neutral" | "accent" | "positive" | "negative" | "warning";
 
 const palette: Record<ChartTone, string> = {
-  gold: "#eca121",
-  slate: "#53675e",
-  green: "#367e69",
-  blue: "#7995ba",
-  terracotta: "#c77856",
-  violet: "#a49ac6",
-  sage: "#a9b59a",
-  neutral: "#a5a59b",
+  gold: "var(--chart-1, #eca121)",
+  slate: "var(--chart-2, #53675e)",
+  green: "var(--positive, #367e69)",
+  blue: "var(--chart-3, #7995ba)",
+  terracotta: "var(--chart-4, #c77856)",
+  violet: "var(--chart-5, #a49ac6)",
+  sage: "var(--chart-6, #a9b59a)",
+  neutral: "var(--muted, #a5a59b)",
   accent: "var(--accent, #eca121)",
   positive: "var(--positive, #24765a)",
   negative: "var(--negative, #bb492f)",

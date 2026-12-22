@@ -6,7 +6,6 @@ export interface BarGridProps {
   series: readonly RenderedSeries[];
   points: readonly RenderedPoint[];
   baseline: number;
-  animate: boolean;
 }
 
 interface Interaction {
@@ -19,7 +18,7 @@ interface Interaction {
 }
 
 export function BarGrid({
-  series, points, baseline, animate, interaction,
+  series, points, baseline, interaction,
 }: BarGridProps & { interaction?: Interaction }) {
   const geometry = {
     "--baseline": `${baseline}%`,
@@ -29,7 +28,7 @@ export function BarGrid({
 
   return (
     <div className={styles.barViewport}>
-      <div className={styles.barGrid} style={geometry} data-animate={animate || undefined}>
+      <div className={styles.barGrid} style={geometry}>
         <div className={styles.barPlot}>
           <div className={styles.barBackdrop} aria-hidden="true" />
           {points.map((point, index) => {

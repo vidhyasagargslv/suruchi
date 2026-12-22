@@ -7,3 +7,4 @@ export type { BarChartProps } from "./bar-chart";
 export { ShareBreakdown } from "./share-breakdown";
 export type { ShareBreakdownProps, ShareItem } from "./share-breakdown";
 export type { ChartPoint, ChartTone, CommonSeries } from "./chart-data";
+export type { MetricNumberFormat } from "./metric-format";

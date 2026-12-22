@@ -17,6 +17,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",
     "lucide-react": "^0.577.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

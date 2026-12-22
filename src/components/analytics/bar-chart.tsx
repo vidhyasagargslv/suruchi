@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/reveal";
 import { BarGrid } from "./bar-grid";
 import { barGeometry, chartColor, formatNumber, getBarValues, type ChartPoint, type CommonSeries } from "./chart-data";
 import { InteractiveBars } from "./interactive-bars";
@@ -39,10 +40,9 @@ export function BarChart({
     }),
   }));
   const baseline = barGeometry(low, low, high);
-  const grid = { series: renderedSeries, points: renderedPoints, baseline, animate };
-
-  return (
-    <figure className={styles.chart}>
+  const grid = { series: renderedSeries, points: renderedPoints, baseline };
+  const content = (
+    <>
       <figcaption>{label}</figcaption>
       <ul className={styles.chartLegend}>
         {renderedSeries.map(({ id, label, color }) => (
@@ -69,6 +69,9 @@ export function BarChart({
           </table>
         </div>
       </details>
-    </figure>
+    </>
   );
+  return animate ? (
+    <Reveal as="figure" className={styles.chart}>{content}</Reveal>
+  ) : <figure className={styles.chart}>{content}</figure>;
 }
