@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getReportingAccess } from "@/lib/auth/reporting-access";
+import { getReportingSession } from "@/lib/auth/reporting-access";
+import { fetchReportingRpc } from "@/lib/auth/reporting-rpc";
 import { allowsReportOrigin, isReportKind, parseInvoice, parseOutstanding, parsePeriod, toRecord } from "@/features/tally/filters";
-import { ReportingConfigurationError } from "@/features/tally/server/db";
-import { readInvoice, readInvoices, readOutstanding, readOverview, ReportingWorkspaceError } from "@/features/tally/server/reports";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,10 +16,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
     return reply({ error: "Origin not allowed." }, 403);
   }
   try {
-    const access = await getReportingAccess();
-    if (access.status === "unauthorized") return reply({ error: "Sign in to access reporting." }, 401);
-    if (access.status === "forbidden") return reply({ error: "Your account does not have reporting access." }, 403);
-    if (access.status !== "ok") return reply({ error: "Reporting access is not available." }, 503);
+    const session = await getReportingSession();
+    if (session.status === "unauthorized") return reply({ error: "Sign in to access reporting." }, 401);
+    if (session.status !== "ok") return reply({ error: "Reporting access is not available." }, 503);
 
     if (!request.headers.get("content-type")?.includes("application/json")) {
       return reply({ error: "Expected JSON filters." }, 415);
@@ -53,22 +51,19 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
       return reply({ error: "Invalid report filters." }, 400);
     }
     const filters = toRecord(values);
-    switch (report) {
-      case "overview": return reply(await readOverview(access.scope.companyId, parsePeriod(filters)));
-      case "sales": return reply(await readInvoices(access.scope.companyId, "sales_invoice", parsePeriod(filters)));
-      case "purchases": return reply(await readInvoices(access.scope.companyId, "purchase_invoice", parsePeriod(filters)));
-      case "receivables": return reply(await readOutstanding(access.scope.companyId, "receivable", parseOutstanding(filters)));
-      case "payables": return reply(await readOutstanding(access.scope.companyId, "payable", parseOutstanding(filters)));
-      case "invoice": {
-        const selected = parseInvoice(filters);
-        if (!selected) return reply({ error: "Invalid invoice filter." }, 400);
-        const invoice = await readInvoice(access.scope.companyId, selected);
-        return invoice ? reply(invoice) : reply({ error: "Invoice not found." }, 404);
-      }
+    const parsed = report === "invoice" ? parseInvoice(filters)
+      : report === "receivables" || report === "payables" ? parseOutstanding(filters) : parsePeriod(filters);
+    if (!parsed) return reply({ error: "Invalid invoice filter." }, 400);
+    const result = await fetchReportingRpc(session.client, report, parsed);
+    if (result.status === 401) return reply({ error: "Sign in to access reporting." }, 401);
+    if (result.status === 403) return reply({ error: "Reporting access is not available for this workspace." }, 403);
+    if (result.status === 400) return reply({ error: "Invalid report filters." }, 400);
+    if (result.status === 200) {
+      if (result.data === null && report === "invoice") return reply({ error: "Invoice not found." }, 404);
+      if (result.data && typeof result.data === "object" && !Array.isArray(result.data)) return reply(result.data);
     }
-  } catch (error) {
-    if (error instanceof ReportingWorkspaceError) return reply({ error: "The reporting workspace could not be resolved." }, 403);
-    if (error instanceof ReportingConfigurationError) return reply({ error: "The read-only database connection is not configured." }, 503);
+    throw new Error("Reporting API unavailable.");
+  } catch {
     // Never log financial records, search terms, credentials or database errors.
     console.error("[dashboard] report request failed", { report });
     return reply({ error: "Could not refresh this report." }, 503);

@@ -1,33 +1,35 @@
 import "server-only";
 import { createAuthClient } from "./server";
 import { getAuthConfig } from "./session-config";
-import { normalizeUuid, readReportingConfig } from "./scope";
+import { hasReportingAccess, type ReportingClient } from "./reporting-rpc";
 
-export type ReportingScope = Readonly<{ userId: string; companyId: string }>;
-export type ReportingAccess = { status: "ok"; scope: ReportingScope }
-  | { status: "unauthorized" | "forbidden" | "unconfigured" | "unavailable" };
+type Status = "unauthorized" | "forbidden" | "unconfigured" | "unavailable";
+type Session = { status: "ok"; client: ReportingClient; userId: string } | { status: Status };
 
-export function getWorkspaceConfig() {
-  return readReportingConfig({
-    TALLY_COMPANY_ID: process.env.TALLY_COMPANY_ID,
-    TALLY_ALLOWED_USER_IDS: process.env.TALLY_ALLOWED_USER_IDS,
-  });
-}
-
-export async function getReportingAccess(): Promise<ReportingAccess> {
+export async function getReportingSession(): Promise<Session> {
   const config = getAuthConfig();
-  const workspace = getWorkspaceConfig();
-  if (!config || !workspace) return { status: "unconfigured" };
+  if (!config) return { status: "unconfigured" };
   try {
-    const { data, error } = await (await createAuthClient(config)).auth.getUser();
+    const client = await createAuthClient(config);
+    const { data, error } = await client.auth.getUser();
     if (error) {
       const unavailable = error.name === "AuthRetryableFetchError" || error.status === 429 || (error.status ?? 0) >= 500;
       return { status: unavailable ? "unavailable" : "unauthorized" };
     }
-    const userId = normalizeUuid(data.user?.id);
-    if (!userId) return { status: "unauthorized" };
-    if (!workspace.allowedUserIds.has(userId)) return { status: "forbidden" };
-    return { status: "ok", scope: { userId, companyId: workspace.companyId } };
+    if (!data.user?.id) return { status: "unauthorized" };
+    return { status: "ok", client, userId: data.user.id };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+export async function getReportingAccess(): Promise<{ status: "ok"; userId: string } | { status: Status }> {
+  const session = await getReportingSession();
+  if (session.status !== "ok") return session;
+  try {
+    return await hasReportingAccess(session.client)
+      ? { status: "ok", userId: session.userId }
+      : { status: "forbidden" };
   } catch {
     return { status: "unavailable" };
   }

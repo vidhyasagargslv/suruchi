@@ -10,7 +10,6 @@ export type BalanceSort = "outstanding" | "overdue" | "party";
 export type RankBy = "party" | "item";
 export type Decimal = string;
 
-export interface Scope { tenantId: string; companyId: string }
 export interface PeriodFilter { period: Period; page: number; bucket: string | null; rankBy: RankBy }
 export interface OutstandingFilter {
   search: string; age: Age; sort: BalanceSort; order: "asc" | "desc";

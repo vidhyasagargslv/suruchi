@@ -1,10 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getWorkspaceConfig } from "./reporting-access";
+import { hasReportingAccess } from "./reporting-rpc";
 import { clearLocalAuthCookies, createAuthClient } from "./server";
 import { getAuthConfig } from "./session-config";
-import { normalizeUuid } from "./scope";
 
 export async function signIn(_: { error: string | null }, form: FormData): Promise<{ error: string | null }> {
   const emailValue = form.get("email");
@@ -14,8 +13,7 @@ export async function signIn(_: { error: string | null }, form: FormData): Promi
     return { error: "Enter your email and password." };
   }
   const config = getAuthConfig();
-  const workspace = getWorkspaceConfig();
-  if (!config || !workspace) return { error: "Dashboard access is not configured. Contact your workspace administrator." };
+  if (!config) return { error: "Dashboard access is not configured. Contact your workspace administrator." };
   try {
     const client = await createAuthClient(config, true);
     const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -26,8 +24,7 @@ export async function signIn(_: { error: string | null }, form: FormData): Promi
           : error.status === 429 ? "Too many attempts. Try again shortly." : "Unable to sign in with those credentials.",
       };
     }
-    const userId = normalizeUuid(data.user?.id);
-    if (!data.session || !userId || !workspace.allowedUserIds.has(userId)) {
+    if (!data.session || !data.user?.id || !await hasReportingAccess(client)) {
       try { await client.auth.signOut({ scope: "local" }); } finally { await clearLocalAuthCookies(); }
       return { error: "Unable to sign in with those credentials." };
     }
