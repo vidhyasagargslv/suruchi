@@ -23,6 +23,8 @@ npm run supabase:check
 
 This verifies the project URL and publishable key against the Supabase API without querying table rows. The server client is initialized on demand with the publishable key. No database migration, Auth flow, or reporting permissions are set up by this change. Add authenticated, appropriately scoped database access before connecting private Tally records.
 
+The pinned Supabase CLI is initialized in `supabase/`. See the [local database guide](supabase/README.md) before using any remote migration command, and the [dashboard plan and data audit](docs/dashboard-plan.md) before wiring reports.
+
 ## Checks
 
 ```sh
