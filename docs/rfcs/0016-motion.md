@@ -15,7 +15,9 @@ Theme bootstrap, preferences, the Molten Ghee transition, Golden Countryside sid
 1. [Theme bootstrap](../../src/components/theme/theme-bootstrap.tsx) resolves the stored choice and system preference. The [store](../../src/components/theme/theme-store.ts) synchronizes theme state with browser changes.
 2. [Theme transition](../../src/components/theme/theme-transition.ts) measures the toggle icon before the menu closes. [Wave geometry](../../src/components/theme/ghee-wave.ts) generates complementary masks. Motion's `animateView` coordinates old and new views for 720 ms with immediate interruption.
 3. The [sidebar scene](../../src/features/tally/components/golden-countryside.css) has independent day and night layers. The [sign-in workshop](../../src/app/sign-in/workshop.tsx) uses a static illustration with selective motion overlays.
-4. [Report motion](../../src/features/tally/motion.ts) starts after the corresponding view is ready. The comparison panel owns its own counters to avoid touching separately hydrated markup.
+4. [Report motion](../../src/features/tally/motion.ts) starts after the corresponding view is ready. The [counter module](../../src/features/tally/amount-counters.ts) owns first-visit tracking and frame cleanup. The comparison panel starts its own counters to avoid touching separately hydrated markup.
+
+The [invoice view](../../src/features/tally/analytics/invoice-view.tsx) keys the trend by period. Daily and five-day buckets can start on the same date. Reusing those buttons would let CSS interpolate their height while [report motion](../../src/features/tally/motion.ts) scales them, causing spikes. Fresh buttons have their final layout height before measurement. Same-period updates retain the existing CSS transitions.
 
 ## Interfaces and invariants
 
@@ -36,6 +38,8 @@ Snapshot transitions and decorative overlays add visual continuity but consume r
 Keep theme preference independent of financial data and authentication. Avoid mutating a child counter before it hydrates. Rapid navigation should never fade another screen's result or leave a stale amount overlay.
 
 ## Verification
+
+On Sales and Purchases, load 30D and 90D once to warm the cache. Switch both ways and sample each trend button’s bounding rectangle on animation frames for 450 ms. Every bar should stay within the plot height (allow 1 px for rounding). Check again at mobile width. No button should have an active CSS height transition during the period animation.
 
 Run [theme tests](../../src/components/theme/theme-transition.test.mjs), [preference tests](../../src/components/theme/preferences.test.mjs) and [workshop tests](../../src/app/sign-in/workshop-motion.test.mjs). Check both transition directions, rapid toggling, a hidden tab, reduced motion and the [counter regression check](../dashboard-operation.md#rolling-totals-regression-check).
 

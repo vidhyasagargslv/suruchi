@@ -19,6 +19,8 @@ Shared [report frame](../../src/features/tally/report-frame.tsx), [issue classif
 
 ## Interfaces and invariants
 
+Malformed nested report data follows the failed-read path. The server omits invalid hydration data, and an invalid API result produces 502. A rejected export or draft leaves the report available. Refresh the report to obtain consistent pages before retrying.
+
 | Condition | User-visible behavior |
 | --- | --- |
 | No result, request pending | Relevant skeleton while the query resolves |

@@ -12,12 +12,16 @@ Users need to compare sales invoice gross against a prior window and investigate
 
 ## Decision and flow
 
+[SalesRanking](../../src/features/tally/analytics/sales-ranking.tsx) renders grouping, quantity controls and ranked rows. [InvoiceRanking](../../src/features/tally/analytics/invoice-ranking.tsx) retains the selected mode, preview rows and invoice dialog history.
+
 1. The [invoice controller](../../src/features/tally/analytics/invoice-report.tsx) normalizes filters and fetches the report. The [view](../../src/features/tally/analytics/invoice-view.tsx) displays the window summary, trend, rankings and recent invoices.
 2. Choose a [trend bar](../../src/features/tally/analytics/invoice-trend.tsx) to focus the breakdown and CSV on its date range. Changing period clears the selected bucket. Filter changes clear the invoice dialog.
 3. Switch between product and customer rankings. Products use named outbound lines. Customers use named invoice headers. Open a leader to inspect the distinct matching invoices.
-4. The Units view reorders the value leaders using available quantities. It does not request a separate global ranking by volume.
+4. The Units view reorders the value leaders using the quantity and unit fields supplied by the ranked RPC. Switching to Units requires no invoice detail reads. It does not request a separate global ranking by volume.
 
 ## Interfaces and invariants
+
+For a CSV, the sum of distinct invoice headers must match the selected trend amount or the full-period gross when no bucket is selected. A change in the receipt timestamp or reporting window aborts [collection](0014-exports.md).
 
 ### Shared invoice windows
 
@@ -40,6 +44,8 @@ Keeping the headline fixed gives users context while investigating one bar. Disp
 When the prior denominator is zero, avoid a percentage claim. Missing names can leave an empty ranking despite valid invoices. Do not convert quantities across units. A stale or pending selection must not enable an export of the preceding filters.
 
 ## Verification
+
+Check the [cached 30D and 90D bar transition](0016-motion.md#verification) in both directions.
 
 Run [ranking tests](../../src/features/tally/analytics/ranking.test.mjs) and [format tests](../../src/features/tally/analytics/report-format.test.mjs). Select a 5-day bucket in the 90-day window, compare its list and CSV with a synthetic fixture, then change to 7 days and verify the bucket clears.
 

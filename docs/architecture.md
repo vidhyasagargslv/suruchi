@@ -72,6 +72,17 @@ The sender delivers invoices, masters and outstanding snapshot parts independent
 
 The report selector splits the overview, invoice and outstanding views into separate bundles with server rendering enabled. Streaming can show the shell before report data arrives. The dashboard uses `force-dynamic` and does not depend on a statically generated financial page or a shared partial prerender. The hydrated browser cache explains fast repeat visits.
 
+### Dashboard module boundaries
+
+The shell composes navigation and the account menu. Both use the same account-scoped [query provider](../src/features/tally/query-provider.tsx). It owns the client, focus tracking and defaults. [Cache keys](../src/features/tally/report-cache.ts) keep the same identity across server hydration and client navigation. [RFC 0005](rfcs/0005-rendering.md#query-ownership) maps each observer to its implementation.
+
+| Area | Data and interaction owner | Presentation |
+| --- | --- | --- |
+| [Shell](rfcs/0004-navigation.md) | Navigation reads sidebar counts. The account menu owns refresh, theme, provisioning and sign-out controls | Persistent rail and header |
+| [Outstanding balances](rfcs/0009-receivables.md) | The controller owns filters and paging. The selected party and its draft each use a separate query | Summary, filters, table and desktop panel or mobile sheet |
+| [Invoices](rfcs/0013-invoices.md) | The ranking controller owns selection, units and the URL dialog. The list owns its paging | Sales rankings, purchase mix and a shared invoice dialog |
+| [Motion](rfcs/0016-motion.md) | Report effects animate period changes across distinct Sales and Purchases chart instances. Amount counters track visits separately from query freshness | The streamed comparison panel starts its own counters |
+
 ### First visit and subsequent reads
 
 ```mermaid
@@ -110,6 +121,16 @@ sequenceDiagram
 The profile modal submits a Server Action. The server verifies the caller before using a separate admin client to create a confirmed account. This is the only application feature that requires the service-role key. The session and reporting clients use the publishable configuration.
 
 ## Interfaces and invariants
+
+### Report validation and reconciliation
+
+The [shared response checks](../src/features/tally/report-payload.ts) run before server hydration, before the report handler returns JSON and before browser reads reach the cache or export code. They check nested records, decimal strings, business dates, timestamps and page sizes. A malformed result cannot seed a query. The browser receives a recoverable 502 for an invalid report response. Sidebar counts have their own narrow contract.
+
+The application requires the compact sidebar and ranked invoice migrations described in [RFC 0007](rfcs/0007-data-platform.md). The active report owns the refresh timer. Its snapshot timestamps or invoice window, receipt time and count determine which detail pages can be reused. A changed version selects a separate cache entry. Manual refresh still invalidates report keys.
+
+[Export collection](../src/features/tally/export-pages.ts) reuses matching scroll pages and sends missing page numbers or bill selections to the same authenticated report handler in bounded groups. A request shares one session check across up to 12 reads, with at most four concurrent SQL RPCs. Each page still requires a database call. CSV encoding and downloads stay in the browser.
+
+The SQL API supports pages 1 through 10,000. The [application limit](../src/features/tally/contracts.ts) bounds scrolling and collection. Oversized HTTP page requests fail with 400. The [export and draft workflow](rfcs/0014-exports.md) checks identities, source timestamps and totals across pages using exact decimal arithmetic. These safeguards detect inconsistent results across separate reads. Only a database snapshot could guarantee a single point in time.
 
 ### Ownership of state
 

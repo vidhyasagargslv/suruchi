@@ -20,7 +20,7 @@ Keep shared UI independent of Tally data, routes and authentication. Pass format
 
 ## Rendering and interaction
 
-- The dashboard and preview route use the scoped `.suruchi` styles. `src/features/tally/suruchi.css` is the ordered import list. Keep the responsive rules and motion overrides in cascade order. The sign-in controls use CSS Modules independently.
+- The dashboard and preview route use the scoped `.suruchi` styles. `src/features/tally/suruchi.css` is the ordered import list. Keep the responsive rules and motion overrides in cascade order. Put account-specific sizing in `styles/account.css` and aging legend breakpoints in `outstanding/aging-breakdown.css`. Import gallery-only styles from the demo component. The sign-in controls use CSS Modules independently.
 - Use `Dropdown` for one choice and `Tabs` for visible choices. Give each a descriptive label. `PeriodControl` uses the reporting periods from the Tally contract.
 - Keep animated controls inside `MotionProvider`. Preserve each tab group's layout ID, reserved bold label width and reduced-motion behavior.
 - Mount `Modal` while open. The component handles native focus management, Escape, backdrop clicks and exit timing. Provide a title and an onClose callback. Use the sheet variant for mobile bill details.

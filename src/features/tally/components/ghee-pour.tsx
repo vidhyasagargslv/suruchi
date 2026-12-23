@@ -1,5 +1,6 @@
 "use client";
 
+import "./ghee-pour.css";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import jar from "../assets/jar.webp";

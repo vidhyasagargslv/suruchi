@@ -6,13 +6,7 @@ function isCount(value: unknown): value is number {
 }
 
 export function sidebarCounts(payload: unknown) {
-  const data = toRecord(payload);
-  // Older databases ignore sidebarOnly and return an overview. Never forward it.
-  function count(side: unknown) {
-    return typeof side === "number" ? side : toRecord(toRecord(side).totals).partyCount;
-  }
-  const receivables = count(data.receivables);
-  const payables = count(data.payables);
+  const { receivables, payables } = toRecord(payload);
   return isCount(receivables) && isCount(payables) ? { receivables, payables } : null;
 }
 

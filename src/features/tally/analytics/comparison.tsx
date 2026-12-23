@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { OverviewReport } from "../contracts";
-import { useComparisonCounters } from "../motion";
+import { useComparisonCounters } from "../amount-counters";
 import { money, shortDate } from "../format";
 
 type ComparisonProps = {

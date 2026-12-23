@@ -20,7 +20,7 @@ These RFCs describe the implementation reviewed at `a03e35f`. The unit of docume
 | Reports | [0010 — Payables](rfcs/0010-payables.md) | Supplier liabilities, due windows and party selection |
 | Reports | [0011 — Sales](rfcs/0011-sales.md) | Invoiced gross, trend selection and product units |
 | Reports | [0012 — Purchases](rfcs/0012-purchases.md) | Spend, material mix and the donut denominator |
-| Workflows | [0013 — Rankings and invoice drill-down](rfcs/0013-invoices.md) | Group identity, invoice paging and older database behavior |
+| Workflows | [0013 — Rankings and invoice drill-down](rfcs/0013-invoices.md) | Group identity, invoice paging and required database fields |
 | Workflows | [0014 — CSV exports and copyable drafts](rfcs/0014-exports.md) | Export completeness, CSV safety and editable text |
 | Presentation | [0015 — Shared UI and component gallery](rfcs/0015-design-system.md) | Reusable controls, typography and development previews |
 | Presentation | [0016 — Theme and motion](rfcs/0016-motion.md) | Theme preference, transitions and reduced motion |

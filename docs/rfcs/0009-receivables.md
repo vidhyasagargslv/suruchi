@@ -12,12 +12,16 @@ Owners need the total to collect and a path from an overdue amount to the custom
 
 ## Decision and flow
 
+The view composes a [balance summary](../../src/features/tally/outstanding/balance-summary.tsx), [filters and reset controls](../../src/features/tally/outstanding/balance-filters.tsx) and a [sortable table](../../src/features/tally/outstanding/balance-table.tsx). The [balance hook](../../src/features/tally/outstanding/use-balances.ts) handles both list and bill reads. The view retains the responsive panel and sheet selection.
+
 1. [OutstandingReport](../../src/features/tally/outstanding/outstanding-report.tsx) starts with the customer list and no selected party in the initial request. The [view](../../src/features/tally/outstanding/outstanding-view.tsx) shows the snapshot date, totals and [aging breakdown](../../src/features/tally/outstanding/aging-breakdown.tsx).
 2. Local search, age and sorting choose matching bills. The [SQL helper](../../supabase/migrations/20261222085220_suruchi_reporting_api.sql) filters bills before grouping parties. A bill-reference search can therefore restrict the amount shown for a customer.
-3. On desktop, the first available party is the default unless a key is supplied. On small screens a selection opens a sheet. [PartyDrilldown](../../src/features/tally/outstanding/party-drilldown.tsx) loads matching bills separately. Changing search, age or sorting resets selection.
+3. On desktop, the first available party is the default unless a key is supplied. On small screens a selection opens a sheet. [PartyDrilldown](../../src/features/tally/outstanding/party-drilldown.tsx) loads matching bills separately. Changing search, age or sorting resets selection. The list polls while active. The bill panel follows the list snapshot and reuses matching pages for export.
 4. The reminder draft gathers the selected customer's matching bills for review and manual copying.
 
 ## Interfaces and invariants
+
+The [shared collection checks](0014-exports.md) require the same business date, capture and activation across all customer pages. Each reminder must reconcile its unique bill amounts and overdue subtotal with the selected customer. Both balance lists stop scrolling at page 10,000.
 
 ### Shared balance contract
 

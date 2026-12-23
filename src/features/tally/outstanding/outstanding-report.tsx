@@ -1,15 +1,19 @@
+import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useWorkspaceScope } from "../query-provider";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AsOfBadge } from "../components/as-of-badge";
 import { ExportButton } from "../components/export-button";
-import type { OutstandingFilter } from "../contracts";
-import { useBalances } from "../query-provider";
-import { balanceFilters } from "../report-cache";
+import type { OutstandingReport as Report, OutstandingFilter } from "../contracts";
+import { useBalances } from "./use-balances";
+import { balanceKey, balanceFilters } from "../report-cache";
 import { ReportFrame, updateUrl } from "../report-frame";
 import { uniqueRows } from "../scroll-pages";
 import { OutstandingReportView } from "./outstanding-view";
 
 export default function OutstandingReport({ kind }: { kind: "receivables" | "payables" }) {
+  const client = useQueryClient();
+  const scope = useWorkspaceScope();
   const params = useSearchParams();
   const [search, setSearch] = useState("");
   const filters = balanceFilters(Object.fromEntries(params.entries()), search);
@@ -44,7 +48,10 @@ export default function OutstandingReport({ kind }: { kind: "receivables" | "pay
                 ? async (signal) => {
                     const { exportOutstanding } = await import("../collections");
                     signal.throwIfAborted();
-                    return exportOutstanding(kind, filters, data, signal);
+                    return exportOutstanding(kind, filters, data, signal, query.data?.pages, (party) => {
+                      const key = balanceKey(scope, kind, { ...filters, party }, data.status);
+                      return client.getQueryData<InfiniteData<Report>>(key)?.pages ?? [];
+                    });
                   }
                 : undefined
             }

@@ -1,3 +1,4 @@
+export const maxReportPage = 10_000;
 export const reportKinds = ["overview", "sales", "purchases", "receivables", "payables", "invoice"] as const;
 export type ReportKind = (typeof reportKinds)[number];
 export const periods = [7, 30, 90] as const;
@@ -52,10 +53,10 @@ export interface InvoiceLine {
 export interface InvoiceDetail { invoice: InvoiceRow; lines: InvoiceLine[]; currency: string }
 export interface RankingRow {
   key: string; name: string; amount: Decimal; count: number;
-  quantity?: Decimal | null; unit?: string | null;
+  quantity: Decimal | null; unit: string | null;
 }
 export interface InvoiceReport {
-  rankingKey?: string | null;
+  rankingKey: string | null;
   entity: InvoiceEntity; currency: string; from: string; through: string;
   summary: InvoiceSummary; trend: TrendPoint[]; invoices: InvoiceRow[];
   totalInvoices: number; pageSize: number; ranking: RankingRow[]; rankTotal: Decimal; bucket: string | null;

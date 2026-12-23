@@ -1,5 +1,7 @@
+import { maxReportPage } from "./contracts.ts";
+
 export function nextBatch(page: number, size: number, total: number, received: number) {
-  return size > 0 && received === size && page * size < total ? page + 1 : undefined;
+  return page >= 1 && page < maxReportPage && size > 0 && received === size && page * size < total ? page + 1 : undefined;
 }
 
 // Keep server order even if a record moves across a page boundary during refresh.

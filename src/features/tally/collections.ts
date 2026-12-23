@@ -1,10 +1,10 @@
 import type { BillRow, InvoiceReport, InvoiceRow, OutstandingFilter, OutstandingReport } from "./contracts.ts";
 import { csvText, type CsvCell } from "./outstanding/format.ts";
-import { readReport } from "./read-report.ts";
-import { allBills } from "./collection-rows.ts";
-import { collect, rest } from "./batch.ts";
+import { listPages } from "./export-pages.ts";
+import { checkSnapshot, matchesTotal, requireBalance } from "./reconciliation.ts";
+import { billGroups } from "./collection-rows.ts";
 
-export { allBills, invoiceRows } from "./collection-rows.ts";
+export { invoiceRows } from "./collection-rows.ts";
 
 const text = (value: string | null) => ({ text: value ?? "" });
 const decimal = (value: string | null) => ({ decimal: value ?? "" });
@@ -20,16 +20,21 @@ export async function exportOutstanding(
   filters: OutstandingFilter,
   report: OutstandingReport,
   signal: AbortSignal,
+  loaded: OutstandingReport[] = [],
+  cachedBills?: (party: string) => OutstandingReport[],
 ) {
-  const load = async (page: number) =>
-    (page === filters.page ? report : await readReport(kind, { ...filters, page, party: null }, signal))
-      .parties;
-  const pages = await collect([1, ...rest(report.totalParties, report.pageSize)], signal, load);
-  const parties = pages.flat();
-  if (new Set(parties.map((p) => p.key)).size !== report.totalParties)
-    throw new Error("Balances changed. Refresh and try again.");
-  const rows = await collect(parties, signal, async (party) => {
-    const bills = await allBills(kind, filters, party.key, signal);
+  const pages = await listPages(kind, filters, report, report.totalParties, loaded, signal);
+  const parties = pages.flatMap((data) => {
+    checkSnapshot(report, data);
+    return data.parties;
+  });
+  requireBalance(parties.length === report.totalParties && report.filtered.partyCount === parties.length &&
+    new Set(parties.map((p) => p.key)).size === parties.length &&
+    matchesTotal(parties.map((p) => p.pending), report.filtered.amount) &&
+    matchesTotal(parties.map((p) => p.overdue), report.filtered.overdue));
+  const groups = await billGroups(kind, filters, report, parties, signal, cachedBills);
+  const records = parties.flatMap((party, i) => {
+    const bills = groups[i];
     return bills.map((bill: BillRow) => [
       text(bill.reference),
       text(party.name),
@@ -40,7 +45,6 @@ export async function exportOutstanding(
     ]);
   });
   signal.throwIfAborted();
-  const records = rows.flat();
   if (records.length !== report.filtered.billCount) throw new Error("Balances changed. Refresh and try again.");
   return csvFile(
     kind,

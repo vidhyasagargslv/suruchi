@@ -63,7 +63,7 @@ Use the [identity checks](../../supabase/tests/reporting-access.sql) with synthe
 
 ## Change and recovery
 
-Follow the [migration commands](../../README.md#run-database-migrations) and [hosted ledger](../../supabase/README.md#hosted-tally). The recorded hosted bridge lacks a ledger entry and the first API timestamp differs. Never full-push that history onto the existing Tally workspace. Deploy the counts helper before the dispatcher. Recover the compatible dispatcher before removing a dependency and preserve the access checks and grants.
+Follow the [migration commands](../../README.md#run-database-migrations) and [hosted ledger](../../supabase/README.md#hosted-tally). The recorded hosted bridge lacks a ledger entry and the first API timestamp differs. Never full-push that history onto the existing Tally workspace. Deploy the counts helper before the dispatcher. Migrations 4 and 5 are required before this application version. Verify numeric sidebar counts, an explicit null ranking key on unfiltered invoice pages and quantity and unit fields on leaders. Roll back the application first if a database rollback is necessary. Recover the compatible dispatcher before removing a dependency and preserve the access checks and grants.
 
 ## Related RFCs
 

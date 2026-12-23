@@ -15,7 +15,7 @@ Users must authenticate before financial information is rendered or returned by 
 1. `/` redirects to `/sign-in`. A verified user visiting sign-in continues to `/dashboard`. The [form](../../src/app/sign-in/form.tsx) submits email and password to `signIn`.
 2. The server trims the email, checks length and presence of `@`, and calls Supabase password sign-in. A valid session and non-anonymous user ID are required. Success replaces the current history entry with the dashboard.
 3. [Proxy](../../src/proxy.ts) handles session refresh for matching requests with cookies and copies changes to the request and response. [getReportingSession](../../src/lib/auth/reporting-access.ts) uses `getUser()` for protected work and deduplicates checks within a render.
-4. [Dashboard shell](../../src/features/tally/dashboard-shell.tsx) cancels and clears queries on sign-out. The server requests local sign-out, clears the browser's auth cookies even if the provider is unreachable and redirects to sign-in.
+4. The [account menu](../../src/features/tally/components/account-menu.tsx) cancels and clears queries on sign-out. The server requests local sign-out, clears the browser's auth cookies even if the provider is unreachable and redirects to sign-in.
 
 ## Interfaces and invariants
 

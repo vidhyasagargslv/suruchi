@@ -1,11 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { Modal } from "@/components/ui/modal";
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
-
-const Modal = dynamic(() => import("@/components/ui/modal").then((module) => module.Modal));
 
 type CsvFile = { filename: string; blob: Blob };
 export function ExportButton({ run }: { run: ((signal: AbortSignal) => Promise<CsvFile>) | undefined }) {
@@ -48,7 +46,7 @@ export function ExportButton({ run }: { run: ((signal: AbortSignal) => Promise<C
     } catch (e) {
       if (!controller.signal.aborted)
         setError(
-          e instanceof Error && !(e instanceof TypeError)
+          e instanceof Error && !(e instanceof TypeError) && e.name !== "ChunkLoadError" && navigator.onLine
             ? e.message
             : "Could not prepare the CSV. Check your connection and try again.",
         );

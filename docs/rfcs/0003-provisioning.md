@@ -8,7 +8,7 @@ An existing dashboard user can provision another user from Profile without repla
 
 ## Scope and exclusions
 
-The [profile menu](../../src/features/tally/dashboard-shell.tsx), [create user modal](../../src/features/tally/components/create-user-modal.tsx) and [server action](../../src/lib/auth/create-user.ts) cover creation. There is no role editor, invitation workflow or separate profile route.
+The [profile menu](../../src/features/tally/components/account-menu.tsx), [create user modal](../../src/features/tally/components/create-user-modal.tsx) and [server action](../../src/lib/auth/create-user.ts) cover creation. There is no role editor, invitation workflow or separate profile route.
 
 ## Decision and flow
 

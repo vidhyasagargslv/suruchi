@@ -14,8 +14,21 @@ Initial report rendering, hydration, query lifetime and read cancellation. The a
 
 1. [InitialReport](../../src/features/tally/initial-report.tsx) runs inside a report-specific Suspense boundary in the dynamic dashboard. It calls the RPC using the verified session.
 2. [Initial query construction](../../src/features/tally/initial-query.ts) takes the last value of repeated URL keys. Overview uses only the period. Analytic views start on page one. Balance views start with a party list and `party: null`, even for a deep link.
-3. A [payload guard](../../src/features/tally/report-payload.ts) checks the report envelope. A new server QueryClient seeds one query and dehydrates it. Infinite balances use `{ pages: [data], pageParams: [1] }`. The guard is a structural check, not exhaustive row validation.
+3. A [payload guard](../../src/features/tally/report-payload.ts) checks the report and each nested record before hydration. A new server QueryClient seeds one query and dehydrates it. Infinite balances use `{ pages: [data], pageParams: [1] }`. The [browser reader](../../src/features/tally/read-report.ts) uses the same check for subsequent pages, details and refreshes.
 4. The user-keyed [provider](../../src/features/tally/query-provider.tsx) maintains a browser client across dashboard navigation. A matching key hydrates immediately. A selected party or dialog may trigger additional work.
+
+### Query ownership
+
+| Module | Responsibility |
+| --- | --- |
+| [Provider](../../src/features/tally/query-provider.tsx) | Account scope, client lifetime, focus and default settings |
+| [Main report hook](../../src/features/tally/use-tally-report.ts) | Ordinary reads, period-safe placeholders and individual invoice details |
+| [Sidebar hooks](../../src/features/tally/use-sidebar-counts.ts) | Publish hydrated counts and fetch standalone counts off the overview |
+| [Balance hook](../../src/features/tally/outstanding/use-balances.ts) | Independent list and party bill pagination |
+| [Draft hook](../../src/features/tally/outstanding/use-bill-draft.ts) | Collect bills and prepare text for one snapshot and selection |
+| [Invoice list](../../src/features/tally/analytics/use-invoice-list.ts) and [ranking](../../src/features/tally/analytics/use-invoice-ranking.ts) | Seed list pages, load matching invoices from the ranked RPC |
+
+The [cache module](../../src/features/tally/report-cache.ts) defines the report prefix used for manual invalidation and the account-scoped keys. The draft cache stays separate. [Cache tests](../../src/features/tally/report-cache.test.mjs) cover key layout and isolation.
 
 ## Interfaces and invariants
 
@@ -23,8 +36,9 @@ Initial report rendering, hydration, query lifetime and read cancellation. The a
 
 | Observer | Freshness and automatic refresh |
 | --- | --- |
-| Main reports and balance lists | Fresh for 30 seconds. Poll every 60 seconds when visible and focused. Stale queries can refresh on mount, focus and active reconnect |
-| Invoice scroll list | Seeded with page one, fresh for 60 seconds, inherits active polling |
+| Main reports and party lists | Fresh for 30 seconds. Poll every 60 seconds when visible and focused. Stale queries can refresh on mount, focus and active reconnect |
+| Invoice scroll list | Seeded by the parent and fresh for that report version. No timer. A new end date, receipt timestamp or count switches keys |
+| Selected bills | Fresh for the parent snapshot, keyed by status including capture and activation. No independent timer. A new snapshot loads the selection again |
 | Ranked pages and individual invoice details | No periodic timer |
 | Sidebar counts | Enabled away from overview, no timer, focus or reconnect refresh |
 | Draft collection | Separate key within the provider, immediate garbage collection when unused, no timer or focus refresh |

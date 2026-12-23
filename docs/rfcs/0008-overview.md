@@ -12,12 +12,16 @@ The dashboard gives the owner a single view of recent invoicing and outstanding 
 
 ## Decision and flow
 
+The [overview controller](../../src/features/tally/analytics/overview-report.tsx) uses the shared report hook. The view [publishes counts](../../src/features/tally/use-sidebar-counts.ts) after hydration. Sidebar navigation does not mount a second overview observer.
+
 1. Normalize `period` to 7, 30 or 90 days. Default to 30. The RPC combines [invoice and balance summaries](../../supabase/migrations/20261222085220_suruchi_reporting_api.sql) in one response.
 2. Show invoice totals for the inclusive window ending today in `Asia/Kolkata`. The preceding window has the same length. [Comparison](../../src/features/tally/analytics/comparison.tsx) receives paired sales and purchase series.
 3. Render the two outstanding cards with their own as-of dates and the [largest balances](../../src/features/tally/analytics/largest-balances.tsx) on each side. Publish only the two party counts to the sidebar.
 4. Follow a card into the relevant detail screen. Balance amounts stay independent of the carried period.
 
 ## Interfaces and invariants
+
+The [response validator](../../src/features/tally/report-payload.ts) checks both invoice summaries, paired trend values and each balance side independently. An absent snapshot has null dates. An active snapshot must include the business date and both timestamps.
 
 | Measure | Source | Selection effect |
 | --- | --- | --- |

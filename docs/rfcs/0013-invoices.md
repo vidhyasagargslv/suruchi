@@ -12,6 +12,8 @@ Shared [ranking queries](../../src/features/tally/analytics/use-invoice-ranking.
 
 ## Decision and flow
 
+The [dialog shell](../../src/features/tally/analytics/invoice-list-dialog.tsx) renders the title and totals while the list body loads on demand. The [invoice list hook](../../src/features/tally/analytics/use-invoice-list.ts) handles all-invoice pagination independently of the selected ranking query.
+
 1. [SQL](../../supabase/migrations/20261222131205_ranked_invoices.sql) selects the reporting window and groups eligible rows by source ID, falling back to the exact supplied name. Party value uses named headers. Named items use absolute line values with outbound direction for sales and inbound for purchases.
 2. Sum values and count distinct voucher GUIDs per group. Sort by descending value, name and identity. Keep ten leaders and compute the denominator across all groups before limiting.
 3. [Dialog history](../../src/features/tally/analytics/invoice-dialog.ts) accepts `invoices=all` or a key present in the current ranking. Opening pushes a history entry. Closing goes back to a known parent or removes the parameter on a direct visit.
@@ -19,10 +21,12 @@ Shared [ranking queries](../../src/features/tally/analytics/use-invoice-ranking.
 
 ## Interfaces and invariants
 
+All invoice list and detail responses pass [nested validation](0006-report-api.md), including signed line amounts and nullable fields. Ranked and ordinary lists stop at page 10,000 even when the reported count is higher. Narrow the period or bucket to work within this limit.
+
 | Signal | Behavior |
 | --- | --- |
 | Unfiltered response contains `rankingKey: null` | Server supports ranked paging. Pass the chosen key on the next request |
-| Field absent | Legacy mode collects invoice pages, and item views can fetch individual line details |
+| Field absent | Reject the response. Check migrations 4 and 5 in RFC 0007 |
 | Ranked page | Returned key and total must match the selected row, invoices must be an array and page size must be positive |
 | Group quantity | Current SQL returns an aggregate only when every line has the same nonempty unit. The UI needs a finite quantity and a unit |
 
@@ -30,7 +34,7 @@ For one invoice containing two eligible lines worth 40 and 60 for the same produ
 
 ## Alternatives and trade-offs
 
-Server paging limits transfer and avoids one detail request per invoice. Legacy name-based matching can conflate equal names and is expensive. Prefer the migrated path. A derived ranking key identifies a group within the scoped report and conveys no authorization.
+Server paging limits transfer and avoids one detail request per invoice. The client uses server group keys and nullable quantity and unit fields throughout. A derived ranking key identifies a group within the scoped report and conveys no authorization.
 
 ## Failure modes and security
 
@@ -42,7 +46,7 @@ Use [dialog tests](../../src/features/tally/analytics/invoice-dialog.test.mjs), 
 
 ## Change and recovery
 
-Deploy the private dependencies before the replacement RPC. Retain the absence-versus-null distinction until all supported databases return the capability marker. Refresh the report and reselect the group after a mismatch.
+Deploy the private dependencies before the replacement RPC. Verify the explicit null marker on unfiltered reports before updating the application. Refresh the report and reselect the group after a mismatch.
 
 ## Related RFCs
 

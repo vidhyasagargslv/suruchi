@@ -1,3 +1,4 @@
+import { invoices } from "./report-fixtures.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
@@ -16,7 +17,7 @@ test("history selects only supported report routes", () => {
 });
 
 test("same-turn replay sends one request and a fresh revisit immediately reuses it", async (t) => {
-  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ totalInvoices: 12 }));
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ ...invoices(), totalInvoices: 12 }));
   const client = new QueryClient();
   const filters = { period: 90 };
   const options = {

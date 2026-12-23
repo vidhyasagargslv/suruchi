@@ -12,6 +12,8 @@ Five financial screens and the sign-in flow need consistent controls, readable n
 
 ## Decision and flow
 
+The [shell stylesheet](../../src/features/tally/styles/shell.css) defines the root layout and shared easing. [Account styles](../../src/features/tally/styles/account.css) include menu actions and narrow-screen sizing. [Aging styles](../../src/features/tally/outstanding/aging-breakdown.css) include the meter and responsive legend. The development gallery loads the pour demo styles with its component.
+
 1. Compose shared primitives from typed props, display values and callbacks. Keep feature queries in containers. Use gallery fixtures to preview controls independently of private report data.
 2. The dashboard and gallery load the scoped [style entry point](../../src/features/tally/suruchi.css). Sign-in has its own [CSS Module](../../src/app/sign-in/sign-in.module.css). Preserve import order for responsive rules and motion overrides.
 3. Use [Amount](../../src/components/ui/amount.tsx) when fitting long values. It accepts formatted text, adds optional break opportunities between groups and exposes an estimated width when `fit` is enabled.

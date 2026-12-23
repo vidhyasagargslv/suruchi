@@ -14,7 +14,7 @@ The [report handler](../../src/app/api/dashboard/%5Breport%5D/route.ts) and [sid
 
 1. Resolve the report allowlist. [Origin validation](../../src/features/tally/filters.ts) rejects `Sec-Fetch-Site: cross-site`. An absent Origin is accepted. When present, Origin must use HTTP or HTTPS and match the incoming Host or Next.js URL host, including any port.
 2. Verify the server session. For a named report, require JSON content type, stream at most 4,096 bytes and parse one object. Normalize the supported fields before passing them to [fetchReportingRpc](../../src/lib/auth/reporting-rpc.ts) with a 12-second RPC timeout.
-3. Return the report object directly with `Cache-Control: private, no-store`. The standard handler accepts a non-array object and delegates more shape checks to consumers. The sidebar handler projects only the two counts.
+3. Return the report object directly with `Cache-Control: private, no-store`. The handler and browser reader apply the [shared response contract](../../src/features/tally/report-payload.ts) to each report, including nested lines, bills, trends and rankings. The sidebar handler projects only the two counts.
 
 ## Interfaces and invariants
 
@@ -36,10 +36,16 @@ A product ranking request to `POST /api/dashboard/sales` with `Content-Type: app
 {"period": 90, "rankBy": "item", "page": 1}
 ```
 
-- Periods are 7, 30 or 90 days. Invalid periods default to 30. Pages outside 1–10,000 default to 1. The standalone API defaults `rankBy` to `party`. The dashboard explicitly supplies `item` by default.
+- Periods are 7, 30 or 90 days. Invalid periods default to 30. The handler rejects page numbers above 10,000 with 400. Missing or invalid lower values default to page 1. The standalone API defaults `rankBy` to `party`. The dashboard explicitly supplies `item` by default.
 - A bucket is a calendar date in `YYYY-MM-DD` format. A ranking key, when supplied, must be 64 lowercase hexadecimal characters. Omit it on ordinary requests, including when an earlier response contained `rankingKey: null`.
 - Invoice entity must be `sales_invoice` or `purchase_invoice`. Pass the opaque invoice ID from the list, 1–160 characters without control characters.
-- The sidebar internally calls overview with `{ sidebarOnly: true, period: 7 }`. [Count extraction](../../src/features/tally/sidebar-counts.ts) also understands a legacy full overview.
+- The sidebar internally calls overview with `{ sidebarOnly: true, period: 7 }`. [Count extraction](../../src/features/tally/sidebar-counts.ts) requires numeric counts. The dashboard publishes counts directly from validated overview totals.
+
+### Export batches
+
+The four list endpoints accept [exportPages](../../src/features/tally/export-pages.ts) with 1–12 distinct cursors under shared filters, for example `{"period":90,"exportPages":[2,3]}`. A cursor is a page integer from 1 through 10,000. Balance endpoints also accept `{"party":"abc","billPage":2}` entries. Ranked filters, overview and invoice detail are excluded. Invalid batches return 400.
+
+The handler verifies one session and runs at most four reads concurrently with a separate timeout per read. It returns a validated array in request order. A failure aborts remaining work and returns a single error. The usual body limit, origin checks and private cache policy apply.
 
 ## Alternatives and trade-offs
 
@@ -54,7 +60,7 @@ POST keeps search input out of request URLs and permits a bounded JSON body. The
 | 403 | Origin rejected, access denied or workspace scope invalid. Check origin, account and company configuration |
 | 404 | Unknown report or missing invoice. Refresh the list and verify the selector |
 | 413 / 415 | Body too large or wrong content type |
-| 502 | Sidebar shape invalid. Browser guards can also produce a local 502 for malformed report data |
+| 502 | Invalid report or sidebar response. Browser validation also rejects malformed successful responses locally |
 | 503 | Configuration, verification, RPC or unexpected response failure. Check service availability |
 
 The report handler returns a short `error` string on failure. Sidebar failures have an empty body. [Status mapping](../../src/lib/auth/reporting-rpc-status.ts) shields raw database errors. Keep filter bodies and rows out of diagnostics.

@@ -12,11 +12,15 @@ Owners need the outstanding supplier liability and a reliable distinction betwee
 
 ## Decision and flow
 
+Payables uses the [shared balance components](0009-receivables.md#decision-and-flow) with supplier labels. The [draft dialog](../../src/features/tally/outstanding/bill-draft.tsx) owns edits and copying. The draft hook reuses the selected supplier’s first bill page. The parent list refreshes the snapshot for both the bill panel and the [export collector](0014-exports.md).
+
 1. Fetch the payable side's active snapshot and report its own `asOfDate`. The [balance view](../../src/features/tally/outstanding/outstanding-view.tsx) selects supplier labels and the total to pay.
 2. Show overdue, due within seven days and due later. Selecting a due window or [aging band](../../src/features/tally/outstanding/aging-breakdown.tsx) narrows the supplier list and matching bills.
-3. Use the returned party key to inspect bill reference, bill date, due date and pending amount. The [payment summary](../../src/features/tally/outstanding/party-drilldown.tsx) collects matching bills into editable text.
+3. Use the returned party key to inspect bill reference, bill date, due date and pending amount. The [payment summary](../../src/features/tally/outstanding/use-bill-draft.ts) collects matching bills into editable text.
 
 ## Interfaces and invariants
+
+Supplier CSVs and payment summaries use the [same reconciliation rules](0014-exports.md) as receivables. Unknown due dates contribute to pending balances and stay outside overdue totals. A changed snapshot during collection requires refreshing the report.
 
 [Reporting SQL](../../supabase/migrations/20261222085220_suruchi_reporting_api.sql) computes days until due as `due_date - as_on_date`. For a synthetic snapshot dated 10 January the boundaries are as follows.
 

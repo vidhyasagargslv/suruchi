@@ -12,12 +12,16 @@ Owners need to see invoiced purchasing activity and understand the share of elig
 
 ## Decision and flow
 
+The [ranking controller](../../src/features/tally/analytics/invoice-ranking.tsx) pairs the purchase mix with the latest invoices. Material and supplier selections use the [shared invoice dialog](../../src/features/tally/analytics/invoice-list-dialog.tsx).
+
 1. The [invoice controller](../../src/features/tally/analytics/invoice-report.tsx) loads purchase gross, comparison, trend and the selected breakdown.
 2. The [SQL ranking](../../supabase/migrations/20261222131205_ranked_invoices.sql) includes named inbound item lines for materials. The supplier grouping uses named invoice headers.
 3. [PurchaseMix](../../src/features/tally/analytics/purchase-mix.tsx) renders a material ring and interactive legend or a supplier list. Hovering a material updates the center label and value. Selecting the corresponding entry opens matching invoices.
 4. A trend selection changes the breakdown, list and exported records. The period's header gross and trend remain stable.
 
 ## Interfaces and invariants
+
+The invoice dialog uses the parent report version for pagination. Loaded unranked pages can be reused for CSV downloads. The [export checks](0014-exports.md) reconcile purchase invoice headers against the chosen trend interval or period gross. Material shares and supplier rankings have different denominators and cannot serve as CSV control totals.
 
 | Measure | Calculation |
 | --- | --- |
@@ -37,6 +41,8 @@ Using the whole eligible denominator preserves the size of the unlisted remainde
 Zero eligible spend or absent rankings produce a breakdown-specific empty state. Invoice rows may still exist. Invalid shares cannot expand the ring past 100%. Material purchases do not establish amounts still due to suppliers.
 
 ## Verification
+
+Check the [cached 30D and 90D bar transition](0016-motion.md#verification) in both directions.
 
 Run [slice and gap tests](../../src/features/tally/analytics/ranking.test.mjs). Use more than ten groups and a header total that differs from line value. Check the remainder, a tiny segment, one full segment, focusable legend entries and both themes.
 
