@@ -5,6 +5,7 @@ Apply the relevant sections to standalone React and Next.js projects.
 ## 1. Before editing
 
 - Identify the affected user flow, acceptance criteria and likely failure cases.
+- Map every affected module to its RFC in the [module index](docs/README.md#module-index). Read those RFCs and the [application architecture](docs/architecture.md) before changing the module.
 - Check `package.json`, the lockfile and CI for versions, package manager and commands.
 - Inspect the closest implementation and tests. Follow local conventions and preserve unrelated edits.
 - For new apps, default to strict TypeScript and set up lint, typecheck, test and build scripts.
@@ -14,7 +15,6 @@ Apply the relevant sections to standalone React and Next.js projects.
 - Keep routes focused on composition. Separate business rules, data access and rendering.
 - In new projects, group code by feature. Keep feature-specific components, hooks and tests together.
 - Share code when multiple features need the same behavior. Keep shared modules independent of features.
-- Reuse existing tools. Justify new dependencies by the gap they fill and their runtime cost.
 
 ## 3. Types and contracts
 
@@ -76,6 +76,7 @@ Apply the relevant sections to standalone React and Next.js projects.
 
 ## 11. Performance
 
+- Preserve [server-side report fetching, hydration and cached navigation](docs/rfcs/0005-rendering.md). Check for duplicate reads and unnecessary renders. Poll only while the report is visible and the window has focus.
 - Avoid request waterfalls. Fetch independent data concurrently and paginate large results.
 - Size images to prevent layout shifts. Lazy-load heavy, noncritical features.
 - Profile before adding memoization or virtualization. Verify improvements against the original behavior.
@@ -97,8 +98,51 @@ Apply the relevant sections to standalone React and Next.js projects.
 - For code changes, run available lint, type checks, relevant tests and a production build. Follow CI requirements.
 - For UI changes, exercise the flow at mobile and desktop widths, including keyboard and error paths.
 - Check for new console errors, hydration warnings, unexpected requests and broken navigation.
+- Verify that every changed module has the documentation updates required by section 15. Link the updated RFCs and architecture sections in the handoff.
 - Review the diff for scope, secrets and unintended lockfile changes. Deploy only when explicitly requested.
 - Report what changed, checks run, failures and anything unverified. Never claim an unrun check passed.
+
+## 15. Module documentation
+
+- Every module change must update its RFC and [application architecture](docs/architecture.md) in the same change. Include all affected modules when shared behavior changes.
+- In each RFC, update the affected decisions, contracts, edge cases, implementation links and verification steps. For a new module, use the [RFC template](docs/rfcs/template.md), assign the next available number and register it in the [module index](docs/README.md#module-index).
+- In the architecture document, describe the effect on the relevant responsibility, interaction or data flow. If a change stays inside one module, document the boundary it preserves and link to the RFC for details. Update diagrams when the flow changes.
+- Keep related runbooks and the README consistent. Check local links, headings, examples and diagrams against the final implementation. A timestamp or change-log entry alone is insufficient.
+
+## 16. Self-improvement
+
+At the end of each task, compare the instructions you followed with what you verified. Propose a change only when it would help a future agent avoid a concrete problem.
+
+- Add missing prerequisites, constraints, conventions or steps that required independent discovery.
+- Correct inaccurate or ambiguous commands, flags, paths, names or instructions that required guesses, retries or workarounds.
+- Remove obsolete, contradictory or redundant guidance that no longer helps someone complete the task.
+
+Put task-specific proposals in the relevant skill and shared rules in the nearest applicable repository or package `AGENTS.md`. For each proposal, identify the file and section, explain the observed problem and provide the exact text to add, replace or remove.
+
+Leave proposals for separate review. Do not edit instructions during unrelated work. If the guidance matched the evidence or only stylistic changes remain, propose nothing.
+
+## 17. Code maintainability
+
+- Split components when they mix unrelated responsibilities. Prefer early returns and extract repeated logic once the shared behavior is clear.
+- Preserve financial amounts as decimal strings across API boundaries. Use the [shared currency formatters](src/features/tally/format.ts) for display.
+
+## 18. Design system consistency
+
+- Follow the [design system](docs/design-system.md) for controls, typography, spacing, color and motion. Add gallery examples for new shared components.
+- Check loading, empty, error and access-denied states in both themes for each new screen.
+
+## 19. Database and migrations
+
+- Add new migrations for schema changes. Preserve applied migrations and check the [target database history](supabase/README.md#hosted-tally) before rollout.
+- Test compatibility with existing readers on a disposable database. Document deployment order, verification and recovery steps.
+
+## 20. Dependency management
+
+- Prefer existing tools. Justify new dependencies by the gap they fill, maintenance cost and client bundle impact. Review lockfile changes.
+
+## 21. Technical debt and cleanup
+
+- Remove unused code, styles and redundant queries in the affected scope. For temporary workarounds, document why they exist and when to remove them.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
