@@ -1,13 +1,13 @@
 .page {
   position: relative;
   display: grid;
-  /* Fit the full 590 × 724 scene inside the viewport minus vertical padding. */
-  grid-template-columns: minmax(0, min(590px, (100svh - 1rem) * 590 / 724)) clamp(21rem, 38.5vw, 27rem);
+  /* Cap the workshop at 500px and preserve its aspect ratio on short screens. */
+  grid-template-columns: minmax(0, min(500px, (100svh - 1rem) * 590 / 724)) clamp(21rem, 38.5vw, 27rem);
   align-items: center;
   justify-content: center;
-  column-gap: clamp(1rem, 2vw, 3rem);
+  column-gap: clamp(2rem, 16vw - 6rem, 6rem);
   min-height: 100svh;
-  padding: .5rem 5vw .5rem 1vw;
+  padding: .5rem 4vw;
   background: var(--for-light, #fff3e1) var(--for-dark, #20110b);
   color: var(--for-light, #1b140e) var(--for-dark, #fff3db);
   --muted: var(--for-light, #695d54) var(--for-dark, #d3bfa8);
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font: bold clamp(2rem, 5vw, 3.375rem)/1 Georgia, serif;
+  font: bold clamp(2rem, 5vw, 3rem)/1 Georgia, serif;
   letter-spacing: -.055em;
   margin-bottom: 2.25rem;
 }
@@ -36,7 +36,7 @@
 
 .panel h1 {
   margin: 0;
-  font-size: clamp(2rem, 4.6vw, 3.125rem);
+  font-size: clamp(2rem, 4.6vw, 2.75rem);
   font-weight: 800;
   letter-spacing: -.045em;
   line-height: 1.15;
