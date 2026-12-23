@@ -149,21 +149,25 @@ a {
   transition-duration: 0s !important;
 }
 
-/* Only the narrow gap between the theme snapshots exposes this gold ribbon. */
+/* The gap between snapshots reveals a moving reflection over an amber base. */
 :root:has(.suruchi)::view-transition-image-pair(root) {
-  background: linear-gradient(
-    108deg,
-    #dc7c04 2%,
-    #ffbd27 18%,
-    #fff0a0 24%,
-    #ffbd27 29%,
-    #e78c09 41%,
-    #ffd447 51%,
-    #fff2a6 56%,
-    #ffc12c 62%,
-    #e78c09 73%,
-    #ffce36 81%,
-    #fff2a6 87%,
-    #e98a08 98%
-  );
+  background:
+    linear-gradient(
+      105deg,
+      transparent 13%, #fff4b982 17%, transparent 20%,
+      transparent 41%, #ffeb8b99 46%, #fff9d7 47%, transparent 49%,
+      transparent 70%, #ffe98899 75%, #ffface 77%, transparent 80%
+    ) 0% 50% / 118% 100% no-repeat,
+    linear-gradient(
+      82deg,
+      #c56a04, #ffbf21 12%, #faac0f 22%, #ce7104 30%,
+      #ffbe19 40%, #ffdb54 46%, #e98a03 55%, #ffb915 64%,
+      #d87902 71%, #ffb40b 79%, #ffd64a 85%, #d97502
+    );
+  /* Motion supplies the easing. Swap endpoints so both directions share it. */
+  animation: molten-glint 720ms linear both;
+}
+@keyframes molten-glint {
+  from { background-position: var(--for-light, 100%) var(--for-dark, 0%) 50%, 0% 0%; }
+  to { background-position: var(--for-light, 0%) var(--for-dark, 100%) 50%, 0% 0%; }
 }
