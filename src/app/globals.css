@@ -150,7 +150,7 @@ a {
 }
 
 /* The gap between snapshots reveals a moving reflection over an amber base. */
-:root:has(.suruchi)::view-transition-image-pair(root) {
+:root:has(.suruchi, [data-sign-in])::view-transition-image-pair(root) {
   background:
     linear-gradient(
       105deg,
