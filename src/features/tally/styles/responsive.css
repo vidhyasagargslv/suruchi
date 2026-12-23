@@ -21,10 +21,6 @@
   .suruchi .tools {
     gap: 5px;
   }
-  .suruchi .farm {
-    width: calc(100% + 20px);
-    margin-inline: -10px;
-  }
   .suruchi .who {
     gap: 6px;
   }
@@ -54,7 +50,6 @@
     padding: 9px;
   }
   .suruchi aside small,
-  .suruchi .farm,
   .suruchi nav span {
     display: none;
   }

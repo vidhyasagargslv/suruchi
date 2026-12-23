@@ -17,7 +17,7 @@ import { useSidebarCounts } from "./query-provider";
 import { Brand } from "@/components/brand";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
-import { GheePour } from "./components/ghee-pour";
+import { GoldenCountryside } from "./components/golden-countryside";
 import "./suruchi.css";
 
 const CreateUserModal = dynamic(() =>
@@ -139,7 +139,7 @@ function Navigation({ path }: { path: string }) {
     );
   }
   return (
-    <aside>
+    <aside className="report-rail">
       <Brand />
       <nav aria-label="Reports">
         {link("overview")}
@@ -150,7 +150,7 @@ function Navigation({ path }: { path: string }) {
         {link("sales")}
         {link("purchases")}
       </nav>
-      <GheePour />
+      <GoldenCountryside />
     </aside>
   );
 }
