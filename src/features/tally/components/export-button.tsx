@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
-import { Modal } from "@/components/ui/modal";
+
+const Modal = dynamic(() => import("@/components/ui/modal").then((module) => module.Modal));
 
 type CsvFile = { filename: string; blob: Blob };
 export function ExportButton({ run }: { run: ((signal: AbortSignal) => Promise<CsvFile>) | undefined }) {
@@ -45,7 +47,11 @@ export function ExportButton({ run }: { run: ((signal: AbortSignal) => Promise<C
       }
     } catch (e) {
       if (!controller.signal.aborted)
-        setError(e instanceof Error ? e.message : "Could not export this report.");
+        setError(
+          e instanceof Error && !(e instanceof TypeError)
+            ? e.message
+            : "Could not prepare the CSV. Check your connection and try again.",
+        );
     } finally {
       controller.abort();
       abort.current = null;

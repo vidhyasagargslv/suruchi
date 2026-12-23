@@ -16,7 +16,11 @@ export function InvoiceTrend({
   const current = report.bucket
     ? points.find((p) => p.start === report.bucket)
     : points.find((p) => Number(p.amount) === max);
-  const label = (p: (typeof points)[number]) => p.label + " · " + money(p.amount, report.currency);
+  const label = (p: (typeof points)[number]) => (
+    <span>
+      {p.label} · <span className="money">{money(p.amount, report.currency)}</span>
+    </span>
+  );
   const height = (v: string) => Math.max(0, (Number(v) * 100) / (max || 1)) + "%";
   const hint = hover !== null ? points[hover] : undefined;
   const x = (((hover ?? 0) + 0.5) * 100) / Math.max(1, points.length);
@@ -33,7 +37,7 @@ export function InvoiceTrend({
       </div>
       <div
         className="chart"
-        data-hint={hint ? label(hint) : undefined}
+        data-hint={hint ? true : undefined}
         data-edge={hint ? (x < 10 ? "start" : x > 90 ? "end" : undefined) : undefined}
         style={{ "--tip-x": x + "%", "--tip-height": height(hint?.amount ?? "0") } as CSSProperties}
       >
@@ -41,7 +45,7 @@ export function InvoiceTrend({
           <button
             key={p.start}
             className={p === current ? "on" : ""}
-            aria-label={label(p)}
+            aria-label={p.label + " · " + money(p.amount, report.currency)}
             aria-pressed={report.bucket === p.start}
             style={{ height: height(p.amount) }}
             data-empty={!Number(p.amount) || undefined}
@@ -52,6 +56,11 @@ export function InvoiceTrend({
             onClick={() => change({ bucket: report.bucket === p.start ? null : p.start })}
           />
         ))}
+        {hint && (
+          <span className="chart-tip" aria-hidden="true">
+            {label(hint)}
+          </span>
+        )}
       </div>
       <div className="line axis">
         <span>{shortDate(report.from)}</span>

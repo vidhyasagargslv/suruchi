@@ -12,7 +12,8 @@
     opacity: 0.8;
   }
   .suruchi .legend button:hover {
-    color: var(--accent-ink);
+    background-color: color-mix(in srgb, var(--c) 13%, var(--surface));
+    color: var(--text);
   }
   .suruchi .title button:hover {
     background: var(--accent-soft);
@@ -40,7 +41,6 @@
   .suruchi .swatch,
   .suruchi .who .avatar,
   .suruchi summary .avatar,
-  .suruchi .legend i,
   .suruchi .bar i,
   .suruchi .share em {
     transition:
@@ -48,7 +48,7 @@
       transform 0.22s var(--ease-out),
       background-color 0.18s;
   }
-  .suruchi .chart[data-hint]::after {
+  .suruchi .chart .chart-tip {
     animation: chart-tip-pop 130ms var(--ease-out);
   }
   .suruchi .card:active,
@@ -114,8 +114,7 @@
   .suruchi summary:hover .avatar {
     transform: scale(1.06);
   }
-  .suruchi .mat:is(:hover, :focus-visible) .swatch,
-  .suruchi .legend button:hover i {
+  .suruchi .mat:is(:hover, :focus-visible) .swatch {
     transform: scale(1.25);
   }
 
@@ -133,12 +132,12 @@
     transform: none;
   }
 }
-.suruchi .chart[data-edge="start"]::after {
+.suruchi .chart[data-edge="start"] .chart-tip {
   left: 0;
   translate: none;
   transform-origin: left bottom;
 }
-.suruchi .chart[data-edge="end"]::after {
+.suruchi .chart[data-edge="end"] .chart-tip {
   left: 100%;
   translate: -100%;
   transform-origin: right bottom;

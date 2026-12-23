@@ -22,7 +22,7 @@ Keep shared UI independent of Tally data, routes and authentication. Pass format
 - Keep animated controls inside `MotionProvider`. Preserve each tab group's layout ID, reserved bold label width and reduced-motion behavior.
 - Mount `Modal` while open. The component handles native focus management, Escape, backdrop clicks and exit timing. Provide a title and an onClose callback. Use the sheet variant for mobile bill details.
 - Keep report requests in containers. For example, `InvoiceDetails` starts the query on expansion. `InvoiceDisclosure` and `InvoiceLines` render either real data or gallery fixtures.
-- Use the shared money and compact date formatters in `src/features/tally/format.ts`. Keep decimal values as strings until display.
+- Use the shared money and compact date formatters in `src/features/tally/format.ts`. Keep decimal values as strings until display. Apply `.money` to each displayed amount for Inter Medium (500) with tabular numerals. Keep labels outside the amount and use bold DM Sans for report headings.
 
 ## Visual regression checks
 

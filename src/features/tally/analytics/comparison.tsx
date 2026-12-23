@@ -1,16 +1,27 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { OverviewReport } from "../contracts";
+import { useComparisonCounters } from "../motion";
 import { money, shortDate } from "../format";
 
-export function Comparison({
-  report,
-}: {
+type ComparisonProps = {
   report: Pick<OverviewReport, "trends" | "currency" | "from" | "through"> & {
     sales: { gross: string };
     purchases: { gross: string };
   };
-}) {
+};
+
+export function Comparison({ report }: ComparisonProps) {
+  const counters = useComparisonCounters(report.from);
+  return (
+    <section ref={counters} className="homeBox">
+      <ComparisonContent key={report.from} report={report} />
+    </section>
+  );
+}
+
+// Reset the hover and pin state for a new period while retaining the previous totals.
+function ComparisonContent({ report }: ComparisonProps) {
   const [pin, setPin] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const points = report.trends;
@@ -18,7 +29,7 @@ export function Comparison({
   const max = Math.max(1, ...points.flatMap((p) => [Number(p.sales), Number(p.purchases)]));
   const amount = (value: string) => money(value, report.currency);
   return (
-    <section className="homeBox">
+    <>
       <div className="line">
         <h2>Sales &amp; purchases</h2>
         <Button
@@ -41,7 +52,7 @@ export function Comparison({
               <i className="dot" style={{ background: k === "sales" ? "var(--accent)" : "var(--chart-2)" }} />
               {k === "sales" ? "Sales" : "Purchases"}
             </small>
-            <b>{amount(focus ? focus[k] : report[k].gross)}</b>
+            <b className="money">{amount(focus ? focus[k] : report[k].gross)}</b>
           </div>
         ))}
       </div>
@@ -71,6 +82,6 @@ export function Comparison({
           <span key={p.start}>{shortDate(p.start)}</span>
         ))}
       </div>
-    </section>
+    </>
   );
 }

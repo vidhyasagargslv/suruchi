@@ -1,24 +1,32 @@
 "use client";
-import { Moon, Sun, RefreshCw, LogOut } from "lucide-react";
-import { nextColorScheme, setTheme, subscribeToColorScheme } from "@/components/theme/theme-store";
+import { Moon, Sun, RefreshCw, LogOut, UserPlus } from "lucide-react";
+import { switchColorScheme } from "@/components/theme/theme-transition";
+import { nextColorScheme, subscribeToColorScheme } from "@/components/theme/theme-store";
 import * as m from "motion/react-m";
 import { useReducedMotion } from "motion/react";
+import { navigateReport } from "./report-navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { reports, type Screen } from "./reports";
 import { parsePeriod } from "./filters";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "@/lib/auth/actions";
-import { useTallyReport } from "./query-provider";
+import { useSidebarCounts } from "./query-provider";
 import { Brand } from "@/components/brand";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { GheePour } from "./components/ghee-pour";
 import "./suruchi.css";
 
+const CreateUserModal = dynamic(() =>
+  import("./components/create-user-modal").then((module) => module.CreateUserModal),
+);
+
 function Account({ username }: { username: string }) {
   const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const client = useQueryClient();
   const nextMode = useSyncExternalStore(subscribeToColorScheme, nextColorScheme, () => "dark" as const);
@@ -29,7 +37,7 @@ function Account({ username }: { username: string }) {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
+        if (open && e.key === "Escape") {
           setOpen(false);
           trigger.current?.focus();
         }
@@ -43,8 +51,8 @@ function Account({ username }: { username: string }) {
         <div className="account-menu">
           <button
             type="button"
-            onClick={() => {
-              setTheme(nextMode);
+            onClick={(event) => {
+              switchColorScheme(nextMode, event.currentTarget);
               setOpen(false);
               trigger.current?.focus();
             }}
@@ -60,6 +68,17 @@ function Account({ username }: { username: string }) {
           >
             <RefreshCw aria-hidden /> Refresh reports
           </button>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(false);
+              trigger.current?.focus();
+              setCreating(true);
+            }}
+          >
+            <UserPlus aria-hidden /> Create user
+          </button>
           <form
             action={async () => {
               await client.cancelQueries();
@@ -73,6 +92,7 @@ function Account({ username }: { username: string }) {
           </form>
         </div>
       )}
+      {creating && <CreateUserModal onClose={() => setCreating(false)} />}
     </div>
   );
 }
@@ -81,16 +101,23 @@ function Navigation({ path }: { path: string }) {
   const reduce = useReducedMotion();
   const params = useSearchParams();
   const { period } = parsePeriod({ period: params.get("period") });
-  const overview = useTallyReport("overview", { period });
-  const counts = overview.isError ? undefined : overview.data;
+  const counts = useSidebarCounts(path === "/dashboard");
   function link(kind: Screen) {
     const { title, icon } = reports[kind];
     const slug = kind === "overview" ? "" : kind;
     const href = slug ? "/dashboard/" + slug : "/dashboard";
-    const count = slug === "receivables" || slug === "payables" ? counts?.[slug].totals.partyCount : null;
+    const target = period === 30 ? href : href + "?period=" + period;
+    const count = slug === "receivables" || slug === "payables" ? counts?.[slug] : null;
     return (
       <Link
-        href={period === 30 ? href : href + "?period=" + period}
+        href={target}
+        prefetch={false}
+        onNavigate={(event) => {
+          // Use full Next navigation if the initial server render is still pending or failed.
+          if (!document.querySelector("[data-report-screen]")) return;
+          event.preventDefault();
+          navigateReport(target);
+        }}
         aria-current={path === href ? "page" : undefined}
         className={(!slug ? "homeLink " : "") + (path === href ? "active" : "")}
       >

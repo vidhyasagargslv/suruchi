@@ -2,13 +2,21 @@ import { isDetailReport } from "@/features/tally/reports";
 import { ReportSkeleton } from "@/features/tally/components/report-skeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DashboardReport } from "@/features/tally/dashboard-report";
-export default async function ReportPage({ params }: { params: Promise<{ report: string }> }) {
+import type { ReportParams } from "@/features/tally/initial-query";
+import { InitialReport } from "@/features/tally/initial-report";
+
+export default async function ReportPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ report: string }>;
+  searchParams: Promise<ReportParams>;
+}) {
   const { report } = await params;
   if (!isDetailReport(report)) notFound();
   return (
     <Suspense fallback={<ReportSkeleton kind={report} />}>
-      <DashboardReport kind={report} />
+      <InitialReport searchParams={searchParams} kind={report} />
     </Suspense>
   );
 }

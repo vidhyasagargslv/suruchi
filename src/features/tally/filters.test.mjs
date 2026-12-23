@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allowsReportOrigin, isReportKind, parseInvoice, parseOutstanding, parsePeriod } from "./filters.ts";
+import { allowsReportOrigin, isReportKind, parseInvoice, parseInvoicePage, parseOutstanding, parsePeriod } from "./filters.ts";
 
 test("period and dates are normalized and bounds are checked", () => {
   assert.deepEqual(parsePeriod({period:"90",bucket:"2026-12-15",page:"2",rankBy:"item"}), {period:90,bucket:"2026-12-15",page:2,rankBy:"item"});
@@ -19,4 +19,13 @@ test("same-host browser reports work when Next normalizes the local origin", () 
   assert.equal(allowsReportOrigin("https://other.example.test", "same-site", "app.example.test", "app.example.test"), false);
   assert.equal(allowsReportOrigin("https://app.example.test", "cross-site", "app.example.test", "app.example.test"), false);
   assert.equal(allowsReportOrigin("null", null, "app.example.test", "app.example.test"), false);
+});
+
+test("invoice pagination accepts only complete ranking keys", () => {
+  const rankingKey = "af".repeat(32);
+  assert.equal(parseInvoicePage({ rankingKey, page: 2 }).rankingKey, rankingKey);
+  assert.deepEqual(parseInvoicePage({}), parsePeriod({}));
+  for (const key of [null, [], 45, "g".repeat(64), rankingKey.slice(1), rankingKey + "a"]) {
+    assert.equal(parseInvoicePage({ rankingKey: key }), null);
+  }
 });

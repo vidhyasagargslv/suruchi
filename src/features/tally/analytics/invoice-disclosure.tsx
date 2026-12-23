@@ -42,7 +42,7 @@ export function InvoiceDisclosure({
               </small>
             </span>
             <span className="right">
-              <b>{money(invoice.gross, currency)}</b>
+              <b className="money">{money(invoice.gross, currency)}</b>
               <small className="status">{invoice.type}</small>
             </span>
             <Icon name="next" />
@@ -58,7 +58,7 @@ export function InvoiceDisclosure({
             </span>
             <span className="flex">
               <span className="right">
-                <b>{money(invoice.gross, currency)}</b>
+                <b className="money">{money(invoice.gross, currency)}</b>
                 <small>{invoice.type}</small>
               </span>
               <Icon name="next" />
@@ -73,7 +73,7 @@ export function InvoiceDisclosure({
           <div className="bill-totals">
             <div className="remaining">
               <span className="bill-label">Invoice amount</span>
-              <span className="bill-value">{money(invoice.gross, currency)}</span>
+              <span className="bill-value money">{money(invoice.gross, currency)}</span>
             </div>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function InvoiceLines({ lines, currency }: { lines: InvoiceLine[]; curren
             {line.quantity} {line.unit}
           </small>
         </div>
-        <span>{money(line.amount, currency)}</span>
+        <span className="money">{money(line.amount, currency)}</span>
       </div>
     ))
   ) : (

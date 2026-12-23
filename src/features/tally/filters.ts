@@ -64,3 +64,10 @@ export function allowsReportOrigin(origin: string | null, fetchSite: string | nu
     return false;
   }
 }
+
+export function parseInvoicePage(filters: Record<string, unknown>) {
+  const period = parsePeriod(filters);
+  const key = filters.rankingKey;
+  if (key === undefined) return period;
+  return typeof key === "string" && /^[0-9a-f]{64}$/.test(key) ? { ...period, rankingKey: key } : null;
+}

@@ -1,0 +1,71 @@
+/* Each total sizes against its own column, including in a mobile sheet.
+   Reserve the original line height even when the type needs to shrink. */
+.suruchi .hero > :first-child,
+.suruchi .stat,
+.suruchi .amt {
+  container-type: inline-size;
+  min-width: 0;
+}
+.suruchi .money.fitted-amount {
+  display: block;
+  align-content: center;
+  font-size: clamp(var(--amount-min, 12px), calc(var(--available, 98cqi) / var(--amount-width)), var(--amount-size));
+  line-height: 1.15;
+  min-height: max(28px, calc(1.25 * var(--amount-size)));
+  overflow-wrap: anywhere;
+}
+.suruchi .fitted-amount[data-counting]::after {
+  align-content: center;
+  white-space: normal;
+}
+.suruchi .stat b {
+  align-content: center;
+  min-height: max(28px, calc(1.25 * var(--amount-size)));
+}
+.suruchi :is(.card, .topParty, #balances) .money {
+  overflow-wrap: anywhere;
+}
+.suruchi :is(.fitted-amount, .row > .money, .pill, .bill-value) {
+  text-wrap: balance;
+}
+.suruchi #balances summary .right {
+  min-width: 0;
+}
+.suruchi #balances summary > .flex {
+  min-width: 0;
+  max-width: 65%;
+}
+
+/* Give each amount the full right side instead of squeezing three columns. */
+@media (max-width: 600px) {
+  .suruchi .stats {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px;
+  }
+  .suruchi .stat {
+    display: grid;
+    grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+    align-items: center;
+    padding: 8px 0;
+    font-size: 12px;
+    row-gap: 2px;
+  }
+  .suruchi .stat + .stat {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .suruchi .stat > .skeleton-block:nth-child(2),
+  .suruchi .stat b {
+    --amount-size: 16px;
+    --available: min(62cqi, 100cqi - 98px);
+    grid-area: 1 / 2 / 3;
+    text-align: right;
+    margin: 0;
+  }
+  .suruchi .stat.skeleton-metric {
+    gap: 4px 0;
+  }
+  .suruchi .stat.skeleton-metric > :nth-child(2) {
+    justify-self: end;
+  }
+}

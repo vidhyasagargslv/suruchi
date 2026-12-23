@@ -16,7 +16,6 @@
 @import "./analytics/purchase-mix.css";
 @import "./styles/chart-motion.css";
 @import "./styles/interactions.css";
-@import "./fonts.css";
 @import "./styles/account.css";
 @import "../../components/ui/styles/feedback.css";
 @import "./styles/report-content.css";
@@ -27,3 +26,4 @@
 @import "../../components/ui/styles/tabs.css";
 @import "./components/export-button.css";
 @import "../../components/ui/styles/skeleton.css";
+@import "./styles/amounts.css";

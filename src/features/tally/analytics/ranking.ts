@@ -34,3 +34,17 @@ export function quantities(lines: InvoiceLine[]) {
   }
   return totals;
 }
+
+export function rankingQuantities(rows: RankingRow[], paged: boolean, lines: InvoiceLine[]) {
+  const legacy = paged ? null : quantities(lines);
+  const values = new Map<string, { quantity: number; unit: string | null; comparable: boolean }>();
+  for (const row of rows) {
+    if (legacy) {
+      const value = legacy.get(row.name);
+      if (value) values.set(row.key, value);
+    } else if (row.quantity != null && row.unit && Number.isFinite(Number(row.quantity))) {
+      values.set(row.key, { quantity: Number(row.quantity), unit: row.unit, comparable: true });
+    }
+  }
+  return values;
+}

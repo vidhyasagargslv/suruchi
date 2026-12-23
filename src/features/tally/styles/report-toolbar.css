@@ -40,9 +40,6 @@
     grid-template-columns: minmax(0, 1.55fr) minmax(84px, 1fr) minmax(71px, 1fr);
     overflow-wrap: anywhere;
   }
-  .suruchi .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .suruchi .pill {
     max-width: 100%;
   }

@@ -3,9 +3,7 @@
   margin-top: 14px;
   min-height: 175px;
   resize: vertical;
-  font:
-    14px/1.6 SuruchiDM,
-    Arial;
+  font: 14px/1.6 var(--font-sans);
   border-radius: 12px;
   border: 1px solid var(--border);
   padding: 14px;

@@ -16,10 +16,39 @@
 }
 .suruchi .legend {
   display: flex;
-  gap: 24px;
+  gap: 4px;
+  margin-inline: -10px;
   flex-wrap: wrap;
 }
-.suruchi .legend button,
+.suruchi .legend button {
+  position: relative;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 10px;
+  color: var(--muted);
+  gap: 8px;
+  line-height: 18px;
+}
+.suruchi .legend .dot {
+  flex: none;
+  margin: 0;
+}
+.suruchi .legend button.chosen {
+  color: var(--text);
+}
+.suruchi .legend button.chosen::after {
+  content: "";
+  position: absolute;
+  inset: auto 10px 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.suruchi .legend strong {
+  color: var(--text);
+}
+
 .suruchi .plain {
   border: none;
   background: none;
@@ -27,14 +56,6 @@
   font-size: 13px;
   color: var(--muted);
   gap: 2px;
-}
-.suruchi .legend button.chosen {
-  box-shadow: 0 2px var(--c);
-  border-radius: 0;
-}
-.suruchi .legend strong {
-  color: var(--text);
-  margin-left: 6px;
 }
 .suruchi .lower {
   border-top: 1px dashed var(--border);
@@ -74,14 +95,14 @@
 .suruchi .row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) 0.52fr 1fr 1fr 16px;
+  grid-template-columns: minmax(0, 1.7fr) 0.52fr repeat(2, minmax(0, 1fr)) 16px;
   gap: 8px;
   text-align: right;
   padding: 13px 10px;
   border: 1px solid transparent;
   border-bottom-color: var(--line);
   border-radius: 0;
-  font-size: 13px;
+  font-size: 14px;
   align-items: center;
 }
 .suruchi .row > :first-child {
@@ -126,6 +147,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.suruchi .row > .money,
+.suruchi .pill {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .suruchi .pill {
   font-size: 12px;
   border-radius: 7px;
@@ -157,7 +184,9 @@
   margin-top: 14px;
 }
 .suruchi .amt {
-  font-size: 28px;
+  --amount-size: 28px;
+  --amount-min: 15px;
+  font-size: var(--amount-size);
   letter-spacing: -1px;
   margin: 5px 0;
 }
@@ -237,7 +266,7 @@
 .suruchi .bill-totals .bill-value {
   margin: 0;
   text-align: right;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .suruchi .bill-totals .remaining {
   grid-column: 1/-1;
@@ -257,7 +286,6 @@
 }
 .suruchi .remaining .bill-value {
   font-size: 16px;
-  font-weight: bold;
   letter-spacing: -0.45px;
 }
 .suruchi .panel:not(.ranking) .bill-party {

@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { Amount } from "@/components/ui/amount";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Dropdown } from "@/components/ui/dropdown";
-import { EmptyState } from "@/components/ui/feedback";
+import { RotateCcw } from "lucide-react";
+import { ReportEmpty } from "../components/report-empty";
+import { balanceHint, balanceState } from "../empty-reports";
 import { Icon } from "@/components/ui/icon";
 import { MoreRows, type Continuation } from "@/components/ui/infinite-list";
 import { Modal } from "@/components/ui/modal";
 import { Search } from "@/components/ui/search";
-import { RowSkeleton } from "@/components/ui/skeleton";
+import { BalanceRowsSkeleton } from "../components/report-skeleton";
 import { Stat } from "@/components/ui/stat";
 import { money } from "@/features/tally/format";
 import { olderThanDay } from "../analytics/report-format";
@@ -46,7 +49,14 @@ export function OutstandingReportView({
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  const party = filters.party ?? parties[0]?.key;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const state = balanceState(report);
+  const empty = state === "filtered" && !pending;
+  const party = !empty && parties.length ? filters.party ?? parties[0].key : null;
+  const selected = parties.find((p) => p.key === party);
+  const stale = olderThanDay(status.capturedAt, checkedAt) && (
+    <small className="red snapshot-warning">This Tally snapshot is more than 24 hours old.</small>
+  );
   useEffect(() => {
     if (location.hash === "#balances" && !matchMedia("(max-width:850px)").matches) {
       document.getElementById("balances")?.scrollIntoView({ block: "start" });
@@ -75,33 +85,45 @@ export function OutstandingReportView({
       pending={pending}
       change={change}
     />
-  ) : (
-    <p>No bills selected</p>
-  );
-  if (!status.hasSnapshot) return <EmptyState>No outstanding snapshot available.</EmptyState>;
+  ) : null;
+  if (state === "missing") {
+    return (
+      <ReportEmpty title={pay ? "Payables not synced yet" : "Receivables not synced yet"}>
+        Balances will appear after the first outstanding report arrives from Tally.
+      </ReportEmpty>
+    );
+  }
+  if (state === "clear") {
+    return (
+      <ReportEmpty title={pay ? "No open supplier bills" : "No open customer bills"}>
+        The latest Tally snapshot shows no outstanding bills.
+        {stale}
+      </ReportEmpty>
+    );
+  }
   return (
     <section>
       <ReportHero
         summary={
           <>
             <div className="mut">{pay ? "Total to pay" : "Total to collect"}</div>
-            <div className="big">{amount(totals.amount)}</div>
+            <Amount fit as="div" className="big">{amount(totals.amount)}</Amount>
             <div className="mut">
               {totals.partyCount} {label.toLowerCase()}s · {totals.billCount} open bills
             </div>
           </>
         }
       >
-        <Stat label="Overdue" value={amount(totals.overdue)} note="Past due" tone="red" />
-        <Stat label="Due within 7d" value={amount(totals.dueSoon)} note="Including today" />
-        <Stat label="Due later" value={amount(totals.dueLater)} note="After 7 days" tone="green" />
+        <Stat format="money" label="Overdue" value={amount(totals.overdue)} note="Past due" tone="red" />
+        <Stat format="money" label="Due within 7d" value={amount(totals.dueSoon)} note="Including today" />
+        <Stat format="money" label="Due later" value={amount(totals.dueLater)} note="After 7 days" tone="green" />
       </ReportHero>
       <AgingBreakdown report={report} age={filters.age} onChange={(age) => change({ age })} />
-      <div className="lower" id="balances">
+      <div className={empty ? "lower no-results" : "lower"} id="balances">
         <div>
           <div className="line toolbar">
-            <h2>
-              {label} balances <span className="count">{report.totalParties}</span>
+            <h2 ref={heading} tabIndex={-1}>
+              {label} balances {!empty && <span className="count">{report.totalParties}</span>}
             </h2>
             <div className="tools">
               <Search
@@ -123,60 +145,73 @@ export function OutstandingReportView({
               />
             </div>
           </div>
-          <div className="list">
-            <div className="head row">
-              <span>{sort("party", label)}</span>
-              <span>Bills</span>
-              {sort("outstanding", "Outstanding")}
-              {sort("overdue", "Overdue")}
-              <span />
-            </div>
-            {pending ? (
-              <RowSkeleton label="Updating balances" />
-            ) : (
-              parties.map((p, i) => (
-                <button
-                  key={p.key}
-                  className={"row" + (party === p.key ? " selected" : "")}
-                  aria-pressed={party === p.key}
-                  onClick={() => change({ party: p.key })}
-                >
-                  <span className="who">
-                    <Avatar name={p.name} index={i} />
-                    <span className="name">
-                      <b>{p.name}</b>
-                    </span>
-                  </span>
-                  <span>{p.billCount}</span>
-                  <b>{amount(p.pending)}</b>
-                  <OverdueStatus value={p.overdue} currency={report.currency} variant="badge" />
-                  <Icon name="next" />
-                </button>
-              ))
-            )}
-            {!pending && !parties.length && (
-              <EmptyState as="div">
-                No matching bills.{" "}
-                <button
-                  onClick={() => {
-                    setReset((x) => x + 1);
-                    change({ search: "", age: "all", sort: "outstanding", order: "desc" });
-                  }}
-                >
-                  Reset filters
-                </button>
-              </EmptyState>
-            )}
-          </div>
-          {!pending && <MoreRows query={continuation} />}
-          <div className="foot">
-            {filtered.billCount} open bills · {amount(filtered.amount)} total
-            {olderThanDay(status.capturedAt, checkedAt) && (
-              <small className="red">This Tally snapshot is more than 24 hours old.</small>
-            )}
-          </div>
+          {empty ? (
+            <>
+              <ReportEmpty
+                icon="search"
+                title="No matching bills"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      heading.current?.focus({ preventScroll: true });
+                      setReset((x) => x + 1);
+                      change({ search: "", age: "all" });
+                    }}
+                  >
+                    <RotateCcw aria-hidden /> Reset filters
+                  </button>
+                }
+              >
+                {balanceHint(filters.age, filters.search, report.side)}
+              </ReportEmpty>
+              {stale}
+            </>
+          ) : (
+            <>
+              <div className="list">
+                <div className="head row">
+                  <span>{sort("party", label)}</span>
+                  <span>Bills</span>
+                  {sort("outstanding", "Outstanding")}
+                  {sort("overdue", "Overdue")}
+                  <span />
+                </div>
+                {pending ? (
+                  <BalanceRowsSkeleton />
+                ) : (
+                  parties.map((p, i) => (
+                    <button
+                      key={p.key}
+                      className={"row" + (party === p.key ? " selected" : "")}
+                      aria-pressed={party === p.key}
+                      onClick={() => change({ party: p.key })}
+                    >
+                      <span className="who">
+                        <Avatar name={p.name} index={i} />
+                        <span className="name">
+                          <b>{p.name}</b>
+                        </span>
+                      </span>
+                      <span>{p.billCount}</span>
+                      <Amount as="b">{amount(p.pending)}</Amount>
+                      <OverdueStatus value={p.overdue} currency={report.currency} variant="badge" />
+                      <Icon name="next" />
+                    </button>
+                  ))
+                )}
+              </div>
+              {!pending && <MoreRows query={continuation} />}
+              {!pending && (
+                <div className="foot">
+                  {filtered.billCount} open bills · <Amount>{amount(filtered.amount)}</Amount> total
+                  {stale}
+                </div>
+              )}
+            </>
+          )}
         </div>
-        {mobile ? (
+        {!detail ? null : mobile ? (
           filters.party && (
             <Modal sheet title="Bill details" onClose={() => change({ party: null })}>
               {detail}
@@ -189,7 +224,7 @@ export function OutstandingReportView({
                 <Icon name="file" />
                 <h3>Bill details</h3>
               </div>
-              <span className="mut">{parties.find((p) => p.key === party)?.billCount ?? 0} open</span>
+              {selected && <span className="mut">{selected.billCount} open</span>}
             </div>
             {detail}
           </div>

@@ -28,7 +28,13 @@ export function PurchaseMix({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const rows = slices(report.ranking, report.rankTotal);
-  if (!rows.length) return <EmptyState>No purchases in this range.</EmptyState>;
+  if (!rows.length || (items && Number(report.rankTotal) === 0)) {
+    return (
+      <EmptyState icon="chart" title={items ? "No material breakdown" : "No supplier breakdown"}>
+        {items ? "There is no material spend to chart for these invoices." : "These invoices have no supplier names to rank."}
+      </EmptyState>
+    );
+  }
   if (!items)
     return (
       <>
@@ -54,7 +60,7 @@ export function PurchaseMix({
               </i>
               {row.percent.toFixed(1)}%
             </span>
-            <b>{money(row.amount, report.currency)}</b>
+            <b className="money">{money(row.amount, report.currency)}</b>
           </button>
         ))}
       </>
@@ -118,7 +124,7 @@ export function PurchaseMix({
         </svg>
         <div className="ring-label" key={selected ? "material:" + selected.key : "total"}>
           <small>{selected?.name ?? "Total spend"}</small>
-          <b>{money(selected?.amount ?? report.rankTotal, report.currency)}</b>
+          <b className="money">{money(selected?.amount ?? report.rankTotal, report.currency)}</b>
         </div>
       </div>
       <div>
@@ -136,7 +142,7 @@ export function PurchaseMix({
             <i className="swatch" style={{ background: colors[i % colors.length] }} />
             <span>
               <b>{row.name}</b>
-              <small>{money(row.amount, report.currency)}</small>
+              <small className="money">{money(row.amount, report.currency)}</small>
             </span>
             <b>{row.percent.toFixed(1)}%</b>
           </button>

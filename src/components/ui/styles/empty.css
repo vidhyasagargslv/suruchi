@@ -1,5 +1,48 @@
 .suruchi .empty {
-  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 16px;
   text-align: center;
-  color: var(--mut);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.suruchi .empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.suruchi .empty-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.suruchi .empty strong {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.suruchi .empty-description {
+  display: block;
+  margin-top: 4px;
+  max-width: 48ch;
+}
+.suruchi .empty > button {
+  margin-top: 4px;
+  min-height: 38px;
+  font-weight: 600;
+}
+.suruchi .empty > button svg {
+  width: 15px;
+  height: 15px;
 }

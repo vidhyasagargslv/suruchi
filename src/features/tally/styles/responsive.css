@@ -28,9 +28,6 @@
   .suruchi .who {
     gap: 6px;
   }
-  .suruchi .legend {
-    gap: 15px;
-  }
 }
 @media (max-width: 1050px) {
   .suruchi aside {
@@ -102,9 +99,6 @@
   .suruchi .stats {
     padding: 16px 0;
   }
-  .suruchi .legend {
-    gap: 9px 17px;
-  }
 }
 @media (max-width: 680px) {
   .suruchi aside {
@@ -167,7 +161,7 @@
     padding: 0 6px;
   }
   .suruchi .stat b {
-    font-size: clamp(13px, 3.8vw, 19px);
+    --amount-size: clamp(13px, 3.8vw, 19px);
   }
   .suruchi .stat small {
     font-size: 10px;
@@ -177,11 +171,17 @@
     height: 23px;
   }
   .suruchi .legend {
+    margin-inline: -6px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
+  .suruchi .legend button.chosen::after {
+    inset-inline: 6px;
+  }
   .suruchi .legend button {
+    padding: 8px 6px;
+    gap: 6px;
     justify-content: start;
     font-size: 11px;
   }
@@ -265,8 +265,5 @@
   }
   .suruchi .legend button {
     font-size: 10px;
-  }
-  .suruchi .stat b {
-    font-size: 12px;
   }
 }

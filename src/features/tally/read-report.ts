@@ -13,6 +13,10 @@ export async function readReport<K extends ReportKind>(
   parameters: object,
   signal: AbortSignal,
 ): Promise<ReportData[K]> {
+  // Allow same-turn unmounts (including Strict Mode's effect replay) to
+  // cancel before dispatch. In-flight reads still use the query signal.
+  await Promise.resolve();
+  signal.throwIfAborted();
   const res = await fetch(`/api/dashboard/${report}`, {
     method: "POST",
     cache: "no-store",

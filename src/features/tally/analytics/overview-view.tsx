@@ -1,18 +1,25 @@
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Amount } from "@/components/ui/amount";
+import { navigateReport } from "../report-navigation";
+import dynamic from "next/dynamic";
 import { EmptyState } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
-import { Tabs } from "@/components/ui/tabs";
+import { ComparisonSkeleton, LargestSkeleton } from "../components/report-skeleton";
 import { AsOfBadge } from "@/features/tally/components/as-of-badge";
 import { money } from "@/features/tally/format";
-import { OverdueStatus } from "../components/overdue-status";
+import { usePublishSidebarCounts } from "../query-provider";
 import type { OverviewReport, Period } from "../contracts";
 import { reports, detailReports } from "../reports";
-import { Comparison } from "./comparison";
 import { trackCardHover } from "./card-hover";
 import { olderThanDay, comparison } from "./report-format";
+
+// Both panels use the same validated overview, but their code can stream
+// independently of the cards and each other. Keep server rendering enabled.
+const Comparison = dynamic(() => import("./comparison").then((module) => module.Comparison), {
+  loading: ComparisonSkeleton,
+});
+const LargestBalances = dynamic(() => import("./largest-balances"), {
+  loading: LargestSkeleton,
+});
 
 export function OverviewReportView({
   report,
@@ -23,9 +30,8 @@ export function OverviewReportView({
   period: Period;
   checkedAt: number;
 }) {
-  const router = useRouter();
-  const [side, setSide] = useState<"Customers" | "Suppliers">("Customers");
-  const kind = side === "Customers" ? "receivables" : "payables";
+  usePublishSidebarCounts(report, checkedAt);
+  const hasActivity = report.sales.invoices > 0 || report.purchases.invoices > 0;
   const amount = (value: string) => money(value, report.currency);
   return (
     <>
@@ -40,7 +46,7 @@ export function OverviewReportView({
               onPointerEnter={trackCardHover}
               onPointerLeave={trackCardHover}
               onPointerCancel={trackCardHover}
-              onClick={() => router.push("/dashboard/" + key + "?period=" + period)}
+              onClick={() => navigateReport("/dashboard/" + key + "?period=" + period)}
             >
               <span className="line">
                 <span className="flex">
@@ -49,31 +55,39 @@ export function OverviewReportView({
                 </span>
                 <Icon name="next" />
               </span>
-              <strong>
+              <Amount fit as="strong">
                 {balance ? (data.status.hasSnapshot ? amount(data.totals.amount) : "—") : amount(data.gross)}
-              </strong>
+              </Amount>
               <small
                 title={
                   balance ? undefined : "Comparison of imported vouchers only. Import coverage is unverified."
                 }
                 className={
                   balance
-                    ? "red"
+                    ? data.status.hasSnapshot && Number(data.totals.overdue) > 0 ? "red" : "mut"
                     : key === "sales" && Number(data.gross) > Number(data.priorGross)
                       ? "green"
                       : "mut"
                 }
               >
-                {balance
-                  ? data.status.hasSnapshot
-                    ? amount(data.totals.overdue) + " overdue"
-                    : "No snapshot"
-                  : comparison(data, period)}
+                {balance ? (
+                  !data.status.hasSnapshot ? (
+                    "Awaiting Tally sync"
+                  ) : data.totals.billCount ? (
+                    <>
+                      <Amount>{amount(data.totals.overdue)}</Amount> overdue
+                    </>
+                  ) : (
+                    "No open bills"
+                  )
+                ) : (
+                  data.invoices ? comparison(data, period) : "No invoices this period"
+                )}
               </small>
               <span className="when">
                 {balance ? (
                   <>
-                    <AsOfBadge date={data.status.asOfDate} compact />
+                    {data.status.hasSnapshot && <AsOfBadge date={data.status.asOfDate} compact />}
                     {data.status.asOfDate && olderThanDay(data.status.capturedAt, checkedAt) && " · Stale"}
                   </>
                 ) : (
@@ -85,56 +99,21 @@ export function OverviewReportView({
         })}
       </div>
       <div className="homeGrid">
-        <Comparison key={report.from} report={report} />
-        <section className="homeBox">
-          <div className="line">
-            <h2>Largest balances</h2>
-            <Button
-              variant="view-all"
-              onClick={() => router.push("/dashboard/" + kind + "?period=" + period)}
-            >
-              View all <Icon name="next" />
-            </Button>
-          </div>
-          <Tabs
-            label="Largest balances"
-            value={side}
-            options={["Customers", "Suppliers"] as const}
-            onChange={setSide}
-          />
-          {report[kind].largest.map((party, i) => (
-            <button
-              key={party.key}
-              className="line topParty"
-              onClick={() =>
-                router.push(
-                  "/dashboard/" +
-                    kind +
-                    "?period=" +
-                    period +
-                    "&party=" +
-                    encodeURIComponent(party.key) +
-                    "#balances",
-                )
-              }
-            >
-              <span className="who">
-                <Avatar name={party.name} index={i} />
-                <span className="name">
-                  {party.name}
-                  <OverdueStatus value={party.overdue} currency={report.currency} />
-                </span>
-              </span>
-              <b>{amount(party.pending)}</b>
-              <Icon name="next" />
-            </button>
-          ))}
-          {!report[kind].largest.length && (
-            <EmptyState>
-              {report[kind].status.hasSnapshot ? "No open balances" : "No snapshot available"}
+        {hasActivity && report.trends.length ? (
+          <Comparison report={report} />
+        ) : (
+          <section className="homeBox">
+            <h2>Sales &amp; purchases</h2>
+            <EmptyState icon="period" title={hasActivity ? "Trend unavailable" : "No invoices this period"}>
+              {hasActivity
+                ? "Daily totals are unavailable for this period."
+                : period < 90
+                  ? "Choose a longer period to look for earlier sales and purchases."
+                  : "New sales and purchases will appear after they sync from Tally."}
             </EmptyState>
-          )}
-        </section>
+          </section>
+        )}
+        <LargestBalances report={report} period={period} />
       </div>
     </>
   );

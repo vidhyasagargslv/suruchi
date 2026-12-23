@@ -113,6 +113,11 @@ body {
   background: var(--background);
   color: var(--text);
   font: 400 var(--type-body)/1.5 var(--font-sans);
+}
+
+.money {
+  font-family: "Inter Variable", var(--font-sans);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -137,4 +142,28 @@ summary {
 
 a {
   color: inherit;
+}
+
+/* Let the pour reveal the final colors without a second fade on each card. */
+:root:active-view-transition .suruchi * {
+  transition-duration: 0s !important;
+}
+
+/* Only the narrow gap between the theme snapshots exposes this gold ribbon. */
+:root:has(.suruchi)::view-transition-image-pair(root) {
+  background: linear-gradient(
+    108deg,
+    #dc7c04 2%,
+    #ffbd27 18%,
+    #fff0a0 24%,
+    #ffbd27 29%,
+    #e78c09 41%,
+    #ffd447 51%,
+    #fff2a6 56%,
+    #ffc12c 62%,
+    #e78c09 73%,
+    #ffce36 81%,
+    #fff2a6 87%,
+    #e98a08 98%
+  );
 }

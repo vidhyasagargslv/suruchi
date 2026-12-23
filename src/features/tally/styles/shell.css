@@ -8,7 +8,7 @@
   overflow: auto;
 }
 .suruchi .brand {
-  font: bold 31px Georgia;
+  font: bold 31px Georgia, serif;
   letter-spacing: -1.6px;
   display: flex;
   gap: 9px;
@@ -21,8 +21,8 @@
 }
 .suruchi .caps,
 .suruchi aside small {
-  font: 11px monospace;
-  letter-spacing: 1.2px;
+  font: 500 11px var(--font-sans);
+  letter-spacing: 0.09em;
   color: var(--muted);
   text-transform: uppercase;
 }
@@ -36,6 +36,7 @@
   width: 100%;
   justify-content: flex-start;
   font-size: 14px;
+  font-weight: 500;
   padding: 12px 13px;
   gap: 11px;
   color: var(--muted);
@@ -123,11 +124,12 @@
   margin: 0;
 }
 .suruchi h1 {
-  font-size: 30px;
-  letter-spacing: -1.2px;
+  font-size: 28px;
+  letter-spacing: -0.035em;
 }
 .suruchi h2 {
   font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.55px;
 }
 .suruchi h3 {

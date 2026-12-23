@@ -1,0 +1,43 @@
+.suruchi dialog:has(.create-user) {
+  width: min(440px, calc(100% - 24px));
+}
+.suruchi .create-user {
+  display: grid;
+  gap: 18px;
+  padding-block: 4px 6px;
+  font-size: 14px;
+}
+.suruchi .create-user p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.suruchi .create-user [role="alert"] {
+  color: var(--negative);
+}
+.suruchi .create-user [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--positive);
+}
+.suruchi .create-user input {
+  font-size: 16px;
+  color: var(--text);
+  outline: none;
+}
+.suruchi .create-user button[aria-controls] {
+  border: none;
+  color: var(--muted);
+}
+.suruchi .create-user-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+.suruchi .create-user-actions button,
+.suruchi .create-user > button {
+  min-height: 42px;
+  padding-inline: 18px;
+  font-weight: 600;
+}

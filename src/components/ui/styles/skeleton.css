@@ -1,62 +1,99 @@
-.suruchi .skeleton-block {
+.suruchi .skeleton-block,
+.suruchi .skeleton-ring {
   display: block;
   height: 12px;
   border-radius: 6px;
   background: var(--border);
 }
-.suruchi .skeleton-metric {
+.suruchi .skeleton-block {
+  max-width: 100%;
+}
+.suruchi .skeleton-metric,
+.suruchi .skeleton-card {
   display: grid;
-  gap: 12px;
-  padding: 4px 8%;
+  gap: 10px;
+  min-width: 0;
 }
-.suruchi .skeleton-metric > :first-child {
-  width: 52%;
+.suruchi .skeleton-card {
+  gap: 15px;
+  border: 1px solid var(--line);
+  pointer-events: none;
 }
-.suruchi .skeleton-metric > :nth-child(2) {
-  width: 84%;
-  height: 28px;
-}
-.suruchi .skeleton-metric > :last-child {
-  width: 65%;
+.suruchi .skeleton-heading {
+  min-height: 26px;
 }
 .suruchi .skeleton-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 58px;
+  gap: 10px;
+  min-height: 60px;
 }
 .suruchi .skeleton-row + .skeleton-row {
   border-top: 1px solid var(--line);
 }
-.suruchi .skeleton-row > :first-child {
+.suruchi .skeleton-row .skeleton-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+}
+.suruchi .skeleton-label {
   width: 44%;
 }
-.suruchi .skeleton-row:nth-child(even) > :first-child {
+.suruchi .skeleton-row:nth-child(even) .skeleton-label {
   width: 32%;
 }
 .suruchi .skeleton-row > :last-child {
   width: 22%;
+  margin-left: auto;
 }
-.suruchi .skeleton-meter {
-  margin: 24px 0 40px;
+.suruchi .skeleton-party {
+  min-height: 60px;
 }
-.suruchi .skeleton-meter > span {
-  height: 29px;
+.suruchi .skeleton-party > :not(:first-child) {
+  justify-self: end;
 }
-.suruchi .skeleton-plot > span {
-  margin-top: 24px;
-  height: clamp(160px, 22vw, 264px);
-  border-radius: 12px;
+.suruchi .skeleton-aging {
+  height: 100%;
+  width: 100%;
+  border-radius: 0;
+  mask-image: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 9px);
+}
+.suruchi .legend > .skeleton-block {
+  width: 104px;
+  margin: 9px 10px;
+}
+.suruchi .skeleton-trend {
+  margin-top: 26px;
+}
+.suruchi .skeleton-bars > span {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+}
+.suruchi .skeleton-bars .skeleton-block {
+  border-radius: 4px 4px 0 0;
+}
+.suruchi .ring.skeleton-ring {
+  height: auto;
+  mask-image: radial-gradient(circle closest-side, transparent 74%, black 75%);
+}
+@media (max-width: 680px) {
+  .suruchi .skeleton-card { gap: 11px; }
+  .suruchi .skeleton-metric.stat { flex: 1; }
+  .suruchi .skeleton-block.hide { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .suruchi .skeleton-block {
-    animation: suruchi-pulse 0.9s ease-in-out infinite alternate;
+  .suruchi .skeleton-block,
+  .suruchi .skeleton-ring {
+    animation: suruchi-pulse 0.95s ease-in-out infinite alternate;
   }
 }
 @keyframes suruchi-pulse {
-  to {
-    opacity: 0.48;
-  }
+  to { opacity: 0.48; }
 }
 .suruchi .skeleton-block.date-placeholder {
   width: 142px;

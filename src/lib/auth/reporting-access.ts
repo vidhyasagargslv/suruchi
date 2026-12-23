@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createAuthClient } from "./server";
 import { getAuthConfig } from "./session-config";
 import type { ReportingClient } from "./reporting-rpc";
@@ -6,7 +7,8 @@ import type { ReportingClient } from "./reporting-rpc";
 type Status = "unauthorized" | "unconfigured" | "unavailable";
 type Session = { status: "ok"; client: ReportingClient; userId: string; username: string } | { status: Status };
 
-export async function getReportingSession(): Promise<Session> {
+// Deduplicate the layout and page checks within one server render only.
+export const getReportingSession = cache(async function getReportingSession(): Promise<Session> {
   const config = getAuthConfig();
   if (!config) return { status: "unconfigured" };
   try {
@@ -27,4 +29,4 @@ export async function getReportingSession(): Promise<Session> {
   } catch {
     return { status: "unavailable" };
   }
-}
+});

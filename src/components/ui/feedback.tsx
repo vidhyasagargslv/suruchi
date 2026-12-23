@@ -1,7 +1,32 @@
 import type { ReactNode } from "react";
+import { CalendarDays, FileSearch, Inbox, ChartNoAxesColumn } from "lucide-react";
 
-export function EmptyState({ children, as: Tag = "p" }: { children: ReactNode; as?: "p" | "div" }) {
-  return <Tag className="empty">{children}</Tag>;
+const emptyIcons = { period: CalendarDays, search: FileSearch, inbox: Inbox, chart: ChartNoAxesColumn };
+
+export function EmptyState({
+  title,
+  children,
+  action,
+  icon = "inbox",
+  as: Tag = "div",
+}: {
+  title?: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  icon?: keyof typeof emptyIcons;
+  as?: "p" | "div";
+}) {
+  const EmptyIcon = emptyIcons[icon];
+  return (
+    <Tag className="empty">
+      <span className="empty-icon"><EmptyIcon aria-hidden strokeWidth={1.65} /></span>
+      <span role="status">
+        <strong>{title ?? children}</strong>
+        {title && children && <span className="empty-description">{children}</span>}
+      </span>
+      {action}
+    </Tag>
+  );
 }
 
 export function Notice({

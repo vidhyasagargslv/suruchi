@@ -22,22 +22,20 @@
   pointer-events: none;
   -webkit-text-fill-color: currentColor;
 }
-.suruchi .compare b,
-.suruchi .amt b {
+.suruchi .compare b {
   display: inline-block;
 }
 .suruchi .chart {
   position: relative;
 }
-.suruchi .chart[data-hint]::after {
-  content: attr(data-hint) / "";
+.suruchi .chart .chart-tip {
   position: absolute;
   pointer-events: none;
   left: clamp(min(96px, 50%), var(--tip-x, 50%), max(50%, 100% - 96px));
   bottom: calc(var(--tip-height, 0%) + 7px);
   translate: -50%;
   transform-origin: center bottom;
-  font: 12px SuruchiDM;
+  font: 12px var(--font-sans);
   white-space: nowrap;
   padding: 6px 10px;
   background: var(--surface);

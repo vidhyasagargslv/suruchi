@@ -94,7 +94,7 @@ export function Charts() {
       </div>
       {selected && (
         <Modal title={selected.name} onClose={() => setSelected(null)}>
-          {selected.count} invoices · {money(selected.amount, currency)}
+          {selected.count} invoices · <span className="money">{money(selected.amount, currency)}</span>
         </Modal>
       )}
     </>
@@ -156,7 +156,7 @@ export function ListPreview() {
         render={(row) => (
           <div className={styles.listRow} key={row.key}>
             {row.name}
-            <b>{money(row.amount, currency)}</b>
+            <b className="money">{money(row.amount, currency)}</b>
           </div>
         )}
       />
@@ -180,13 +180,13 @@ export function ListPreview() {
 }
 
 export function LoadingPreview() {
-  const [kind, setKind] = useState<"overview" | "sales" | "receivables">("overview");
+  const [kind, setKind] = useState<"overview" | "sales" | "purchases" | "receivables" | "payables">("overview");
   const [open, setOpen] = useState(false);
   return (
     <div className={styles.row}>
       <Tabs
         label="Loading layout"
-        options={["overview", "sales", "receivables"] as const}
+        options={["overview", "sales", "purchases", "receivables", "payables"] as const}
         value={kind}
         format={(v) => v[0].toUpperCase() + v.slice(1)}
         onChange={setKind}
@@ -209,14 +209,14 @@ export function BalancePreview() {
         summary={
           <>
             <div className="mut">Total to collect</div>
-            <div className="big">₹16,000</div>
+            <div className="big money">₹16,000</div>
             <div className="mut">8 customers · 24 open bills</div>
           </>
         }
       >
-        <Stat label="Overdue" value="₹3,200" note="Past due" tone="red" />
-        <Stat label="Due within 7d" value="₹4,400" note="Including today" />
-        <Stat label="Due later" value="₹8,400" note="After 7 days" tone="green" />
+        <Stat format="money" label="Overdue" value="₹3,200" note="Past due" tone="red" />
+        <Stat format="money" label="Due within 7d" value="₹4,400" note="Including today" />
+        <Stat format="money" label="Due later" value="₹8,400" note="After 7 days" tone="green" />
       </ReportHero>
       <AgingBreakdown
         age={age}

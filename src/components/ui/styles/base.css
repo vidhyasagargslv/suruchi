@@ -5,17 +5,13 @@
   margin: 0;
   background: var(--background);
   color: var(--text);
-  font:
-    14px SuruchiDM,
-    Arial,
-    sans-serif;
+  font: 14px var(--font-sans);
   --row-hover: var(--for-light, #edf3f5) var(--for-dark, #323d42);
   --mut: var(--muted);
   --line: var(--border);
   --gold: var(--accent);
   --red: var(--negative);
   --green: var(--positive);
-  font-variant-numeric: tabular-nums;
 }
 .suruchi :is(button, nav a),
 .suruchi input {

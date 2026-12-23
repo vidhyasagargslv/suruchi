@@ -18,8 +18,10 @@
 .suruchi .topParty:last-child {
   border: 0;
 }
-.suruchi .topParty b {
-  white-space: nowrap;
+.suruchi .topParty b.money {
+  max-width: 46%;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 .suruchi .topParty .name {
   font-size: 13px;
@@ -153,9 +155,6 @@
   .suruchi .card {
     padding: 16px;
   }
-  .suruchi .card strong {
-    font-size: 25px;
-  }
   .suruchi nav :is(button, a) {
     font-size: 12px;
     gap: 5px;
@@ -189,14 +188,13 @@
     width: 14px;
   }
   .suruchi .card strong {
-    font-size: clamp(17px, 5.15vw, 24px);
     margin: 10px 0 5px;
   }
   .suruchi .card small {
     font-size: 11px;
   }
   .suruchi .card .when {
-    font-size: 10px;
+    font-size: 11px;
   }
   .suruchi .homeBox {
     padding: 14px 11px;

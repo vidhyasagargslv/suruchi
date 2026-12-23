@@ -73,6 +73,9 @@
   font-size: 14px;
   justify-content: normal;
 }
+.suruchi #purchasePair .mat > b:not(.money) {
+  font-weight: 600;
+}
 .suruchi #purchasePair .mat:last-child,
 .suruchi #purchasePair article details:last-child {
   border-bottom: 0;

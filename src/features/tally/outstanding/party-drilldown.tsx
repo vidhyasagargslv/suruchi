@@ -1,12 +1,15 @@
+import { Amount } from "@/components/ui/amount";
+import { EmptyState } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { OverdueStatus } from "../components/overdue-status";
-import { RowSkeleton } from "@/components/ui/skeleton";
+import { ReportError } from "../components/report-error";
+import { BillSkeleton } from "../components/report-skeleton";
+import { blocksCachedData, reportIssue } from "../report-issue";
 import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MoreRows } from "@/components/ui/infinite-list";
 import { uniqueRows } from "../scroll-pages";
 import { useBalances } from "../query-provider";
-import { allBills } from "../collections";
 import type { OutstandingFilter, OutstandingReport } from "../contracts";
 import { Avatar } from "@/components/ui/avatar";
 import { Modal } from "@/components/ui/modal";
@@ -41,6 +44,8 @@ function Draft({
     refetchOnWindowFocus: false,
     gcTime: 0,
     queryFn: async ({ signal }) => {
+      const { allBills } = await import("../collection-rows");
+      signal.throwIfAborted();
       const bills = await allBills(pay ? "payables" : "receivables", filters, party, signal);
       const p = report.selected?.party;
       if (!p || bills.length !== p.billCount) throw new Error("Refresh balances before drafting.");
@@ -65,6 +70,7 @@ function Draft({
       );
     },
   });
+  const draftIssue = reportIssue(draft.error, draft.isPaused);
   async function copy() {
     const field = area.current;
     if (!field) return;
@@ -78,10 +84,8 @@ function Draft({
   }
   return (
     <Modal title={pay ? "Payment summary" : "Reminder draft"} onClose={onClose}>
-      {draft.isError ? (
-        <p role="alert">
-          Could not prepare the draft. <button onClick={() => draft.refetch()}>Try again</button>
-        </p>
+      {draftIssue ? (
+        <ReportError issue={draftIssue} detail="the draft" retry={() => draft.refetch()} busy={draft.isFetching} />
       ) : draft.data ? (
         <>
           <textarea
@@ -95,7 +99,10 @@ function Draft({
           </button>
         </>
       ) : (
-        <RowSkeleton label="Preparing draft" />
+        <div className="skeleton-metric" role="status" aria-label="Preparing draft">
+          <span className="skeleton-block" style={{ height: 175, marginTop: 14 }} />
+          <span className="skeleton-block" style={{ height: 38 }} />
+        </div>
       )}
     </Modal>
   );
@@ -106,19 +113,27 @@ export function PartyDrilldown({ party, report, filters, pending, change }: Prop
   const query = useBalances(pay ? "payables" : "receivables", { ...filters, party }, !pending);
   const data = query.data?.pages[0];
   const selected = data?.selected;
-  if (pending || query.isPending) return <RowSkeleton label="Loading bills" />;
-  if (query.isError && !query.isFetchNextPageError)
-    return <button onClick={() => query.refetch()}>Retry loading bills</button>;
-  if (!data || !selected || selected.party.key !== party)
+  const issue = reportIssue(query.error, query.isPaused);
+  const warning = issue && (!query.isFetchNextPageError || blocksCachedData(issue)) && (
+    <ReportError issue={issue} detail="bill details" retry={() => query.refetch()} busy={query.isFetching} cached={!!data} />
+  );
+  if (warning && (!selected || blocksCachedData(issue))) return warning;
+  if (pending || query.isPending) return <BillSkeleton />;
+  if (!data || !selected || selected.party.key !== party || !selected.totalBills)
     return (
-      <p>
-        No matching bills. <button onClick={() => change({ party: null })}>Reset selection</button>
-      </p>
+      <EmptyState
+        title="No matching bills"
+        icon="search"
+        action={filters.party && <button onClick={() => change({ party: null })}>Clear selection</button>}
+      >
+        Choose another {pay ? "supplier" : "customer"} to see open bills.
+      </EmptyState>
     );
   const p = selected.party,
     amount = (v: string) => money(v, data.currency);
   return (
     <>
+      {warning}
       <div className="box">
         <div className="who">
           <Avatar
@@ -139,7 +154,7 @@ export function PartyDrilldown({ party, report, filters, pending, change }: Prop
               : "This customer owes you"}
         </small>
         <div className="amt">
-          <b>{amount(p.pending)}</b>
+          <Amount fit as="b">{amount(p.pending)}</Amount>
         </div>
         <OverdueStatus value={p.overdue} currency={data.currency} variant="detail" />
         <hr />
@@ -153,7 +168,7 @@ export function PartyDrilldown({ party, report, filters, pending, change }: Prop
                 </span>
                 <span className="flex">
                   <span className="right">
-                    <b>{amount(b.pending)}</b>
+                    <Amount as="b">{amount(b.pending)}</Amount>
                     <small className={Number(b.daysPastDue) > 0 ? "red" : "green"}>
                       {dueLabel(b.dueDate, data.status.asOfDate ?? "", b.daysPastDue)}
                     </small>
@@ -172,7 +187,7 @@ export function PartyDrilldown({ party, report, filters, pending, change }: Prop
                 <div className="bill-totals">
                   <div className="remaining">
                     <span className="bill-label">Balance</span>
-                    <b className="bill-value">{amount(b.pending)}</b>
+                    <Amount as="b" className="bill-value">{amount(b.pending)}</Amount>
                   </div>
                 </div>
               </div>

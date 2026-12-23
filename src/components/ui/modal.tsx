@@ -9,12 +9,14 @@ export function Modal({
   onClose,
   children,
   sheet = false,
+  busy = false,
   subtitle,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   sheet?: boolean;
+  busy?: boolean;
   subtitle?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -31,7 +33,7 @@ export function Modal({
   }, []);
 
   function dismiss() {
-    motion.current?.dismiss(onClose);
+    if (!busy) motion.current?.dismiss(onClose);
   }
 
   return (
@@ -56,7 +58,7 @@ export function Modal({
           <h2 id={id}>{title}</h2>
           {subtitle && <div className="modal-subtitle">{subtitle}</div>}
         </div>
-        <button aria-label="Close" onClick={dismiss}>
+        <button aria-label="Close" disabled={busy} onClick={dismiss}>
           <Icon name="close" />
         </button>
       </div>

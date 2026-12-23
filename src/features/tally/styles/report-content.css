@@ -67,3 +67,84 @@ body:has(.suruchi dialog[open]) {
 .suruchi .title .tools > button {
   margin-left: 6px;
 }
+
+.suruchi .report-empty {
+  margin-top: 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-subtle) 48%, var(--surface));
+}
+.suruchi .report-empty .empty {
+  padding-block: clamp(32px, 5vw, 56px);
+}
+.suruchi #balances.no-results {
+  grid-template-columns: minmax(0, 1fr);
+}
+.suruchi #balances .report-empty {
+  margin-top: 14px;
+}
+.suruchi .snapshot-warning {
+  display: block;
+  margin-top: 6px;
+}
+
+.suruchi .report-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(36px, 6vw, 84px) 18px;
+  margin: 16px 0;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  text-align: center;
+  line-height: 1.5;
+}
+.suruchi .report-error .error-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+.suruchi .report-error .error-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.suruchi .report-error strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.suruchi .report-error p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.suruchi .report-error :is(a, button) {
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.suruchi .report-error.inline-error {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+  background: var(--warning-soft);
+  border-color: var(--accent-border);
+  border-radius: 12px;
+}
+.suruchi .inline-error > div { flex: 1 1 180px; }
+.suruchi .inline-error strong { font-size: 14px; }
+.suruchi .inline-error .error-icon {
+  color: var(--warning);
+  background: transparent;
+  width: 24px;
+  height: 24px;
+}

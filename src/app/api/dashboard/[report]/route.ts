@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getReportingSession } from "@/lib/auth/reporting-access";
 import { fetchReportingRpc } from "@/lib/auth/reporting-rpc";
-import { allowsReportOrigin, isReportKind, parseInvoice, parseOutstanding, parsePeriod, toRecord } from "@/features/tally/filters";
+import { allowsReportOrigin, isReportKind, parseInvoice, parseInvoicePage, parseOutstanding, parsePeriod, toRecord } from "@/features/tally/filters";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,7 +52,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
     }
     const filters = toRecord(values);
     const parsed = report === "invoice" ? parseInvoice(filters)
-      : report === "receivables" || report === "payables" ? parseOutstanding(filters) : parsePeriod(filters);
+      : report === "receivables" || report === "payables" ? parseOutstanding(filters)
+      : report === "overview" ? parsePeriod(filters) : parseInvoicePage(filters);
     if (!parsed) return reply({ error: "Invalid invoice filter." }, 400);
     const result = await fetchReportingRpc(session.client, report, parsed);
     if (result.status === 401) return reply({ error: "Sign in to access reporting." }, 401);

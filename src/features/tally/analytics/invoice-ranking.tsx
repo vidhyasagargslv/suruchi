@@ -1,44 +1,26 @@
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dropdown } from "@/components/ui/dropdown";
-import { EmptyState, Notice } from "@/components/ui/feedback";
+import { ReportError } from "../components/report-error";
+import { EmptyState } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
-import { LocalRows, MoreRows } from "@/components/ui/infinite-list";
-import { Modal } from "@/components/ui/modal";
 import { RowSkeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import type { InvoiceRow, RankingRow } from "../contracts";
 import { money } from "../format";
-import { useInvoiceList } from "../query-provider";
-import { uniqueRows } from "../scroll-pages";
 import { InvoiceDetails } from "./invoice-details";
+import { Modal } from "@/components/ui/modal";
 import { closeInvoices, invoiceSelection, openInvoices } from "./invoice-dialog";
 import { PurchaseMix } from "./purchase-mix";
 import { useInvoiceRanking } from "./use-invoice-ranking";
 import type { InvoiceViewProps } from "./invoice-view-props";
 
-function InvoiceList({
-  report,
-  filters,
-  render,
-}: Pick<InvoiceViewProps, "report" | "filters"> & {
-  render: (row: InvoiceRow, index: number) => React.ReactNode;
-}) {
-  const query = useInvoiceList(report.entity === "purchase_invoice" ? "purchases" : "sales", filters, report);
-  if (query.isError && !query.isFetchNextPageError)
-    return <button onClick={() => query.refetch()}>Retry loading invoices</button>;
-  const rows = uniqueRows(
-    query.data.pages.flatMap((page) => page.invoices),
-    (row) => row.id,
-  );
-  return (
-    <>
-      {rows.map((row, i) => render(row, i))}
-      <MoreRows query={query} />
-    </>
-  );
-}
+const InvoiceModalBody = dynamic(() => import("./invoice-modal"), {
+  loading: () => <RowSkeleton label="Loading invoices" avatar />,
+});
+
 export function InvoiceRanking(props: InvoiceViewProps) {
   const { report, filters, onFiltersChange: change, pending } = props;
   const buying = report.entity === "purchase_invoice";
@@ -52,7 +34,8 @@ export function InvoiceRanking(props: InvoiceViewProps) {
     trigger.focus({ preventScroll: true });
     openInvoices(row === "all" ? "all" : row.key);
   }
-  const { qty, volume, ranks, failed, waiting, matches, retry } = useInvoiceRanking(props, dialog, units);
+  const ranking = useInvoiceRanking(props, dialog, units);
+  const { qty, volume, ranks, failed, waiting, retry } = ranking;
   const render = (row: InvoiceRow, i: number, compact = false, hideParty = false) => (
     <InvoiceDetails
       key={row.id}
@@ -65,11 +48,9 @@ export function InvoiceRanking(props: InvoiceViewProps) {
     />
   );
   const latest = report.invoices.slice(0, 5).map((row, i) => render(row, i, buying));
-  const empty = !latest.length && <EmptyState>No invoices in this range.</EmptyState>;
+  const empty = !latest.length && <EmptyState>No invoices to display</EmptyState>;
   const problem = (
-    <Notice tone="alert">
-      Could not load invoices. <button onClick={retry}>Retry</button>
-    </Notice>
+    <ReportError issue={ranking.issue ?? "failed"} detail="quantities" retry={retry} />
   );
   return (
     <>
@@ -110,7 +91,7 @@ export function InvoiceRanking(props: InvoiceViewProps) {
             <div className="line">
               <h2>Top {items ? "products" : "customers"}</h2>
               <div className="tools">
-                {items && (
+                {items && report.ranking.length > 0 && (
                   <Dropdown
                     label="Rank by"
                     options={[
@@ -143,7 +124,7 @@ export function InvoiceRanking(props: InvoiceViewProps) {
               <RowSkeleton label="Loading quantities" />
             ) : (
               ranks.map((row) => {
-                const value = qty?.get(row.name);
+                const value = qty?.get(row.key);
                 const fraction = units
                   ? volume(row) / (volume(ranks[0]) || 1)
                   : Number(row.amount) / (Number(ranks[0].amount) || 1);
@@ -168,7 +149,7 @@ export function InvoiceRanking(props: InvoiceViewProps) {
                       </span>
                     </span>
                     <span className="right">
-                      <b>{money(row.amount, report.currency)}</b>
+                      <b className="money">{money(row.amount, report.currency)}</b>
                       <small>
                         {((Number(row.amount) * 100) / (Number(report.rankTotal) || 1)).toFixed(1)}% of value
                       </small>
@@ -178,7 +159,11 @@ export function InvoiceRanking(props: InvoiceViewProps) {
                 );
               })
             )}
-            {!ranks.length && empty}
+            {!ranks.length && (
+              <EmptyState icon="chart" title={items ? "No product breakdown" : "No customer breakdown"}>
+                {items ? "These invoices have no product lines to rank." : "These invoices have no customer names to rank."}
+              </EmptyState>
+            )}
           </div>
           <div className="panel ranking">
             <div className="line">
@@ -207,27 +192,15 @@ export function InvoiceRanking(props: InvoiceViewProps) {
               {(dialog !== "all" || !report.bucket) && (
                 <strong>
                   {dialog !== "all" && items && "Item value · "}
-                  {money(dialog === "all" ? report.summary.gross : dialog.amount, report.currency)}
+                  <span className="money">
+                    {money(dialog === "all" ? report.summary.gross : dialog.amount, report.currency)}
+                  </span>
                 </strong>
               )}
             </>
           }
         >
-          {dialog === "all" ? (
-            report.totalInvoices ? (
-              <InvoiceList report={report} filters={filters} render={render} />
-            ) : (
-              empty
-            )
-          ) : failed ? (
-            problem
-          ) : waiting ? (
-            <RowSkeleton label="Loading invoices" />
-          ) : matches.length ? (
-            <LocalRows rows={matches} render={(row, i) => render(row, i, false, !items)} />
-          ) : (
-            <EmptyState>No matching invoices in this range.</EmptyState>
-          )}
+          <InvoiceModalBody report={report} filters={filters} dialog={dialog} ranking={ranking} render={render} />
         </Modal>
       )}
     </>

@@ -120,3 +120,25 @@
     gap: 1rem;
   }
 }
+
+.loading {
+  display: grid;
+  gap: 10px;
+}
+.loading span {
+  height: 46px;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+.loading span:is(:first-child, :nth-child(3)) {
+  width: 25%;
+  height: 14px;
+}
+.loading span:nth-child(3) { margin-top: 10px; }
+.loading span:last-child { margin-top: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading { animation: sign-in-pulse 1s ease-in-out infinite alternate; }
+}
+@keyframes sign-in-pulse {
+  to { opacity: 0.5; }
+}
