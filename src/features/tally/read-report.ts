@@ -1,3 +1,4 @@
+import { isReportPayload } from "./report-payload.ts";
 import type { ReportData, ReportKind } from "./contracts.ts";
 export class ReportRequestError extends Error {
   readonly status: number;
@@ -13,6 +14,13 @@ export async function readReport<K extends ReportKind>(
   parameters: object,
   signal: AbortSignal,
 ): Promise<ReportData[K]> {
+  const body = await postReport(report, parameters, signal);
+  if (!isReportPayload(report, body))
+    throw new ReportRequestError(502, "Invalid report response.");
+  return body;
+}
+
+export async function postReport(report: ReportKind, parameters: object, signal: AbortSignal): Promise<unknown> {
   // Allow same-turn unmounts (including Strict Mode's effect replay) to
   // cancel before dispatch. In-flight reads still use the query signal.
   await Promise.resolve();
@@ -33,7 +41,5 @@ export async function readReport<K extends ReportKind>(
         : "Could not load this report.";
     throw new ReportRequestError(res.status, message);
   }
-  if (!body || typeof body !== "object" || Array.isArray(body))
-    throw new ReportRequestError(502, "Invalid report response.");
-  return body as ReportData[K];
+  return body;
 }

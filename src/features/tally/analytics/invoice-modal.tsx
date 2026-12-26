@@ -1,10 +1,10 @@
 import { blocksCachedData, reportIssue } from "../report-issue";
 import { ReportError } from "../components/report-error";
 import { EmptyState } from "@/components/ui/feedback";
-import { LocalRows, MoreRows } from "@/components/ui/infinite-list";
+import { MoreRows } from "@/components/ui/infinite-list";
 import { RowSkeleton } from "@/components/ui/skeleton";
 import type { InvoiceRow, RankingRow } from "../contracts";
-import { useInvoiceList } from "../query-provider";
+import { useInvoiceList } from "./use-invoice-list";
 import { uniqueRows } from "../scroll-pages";
 import type { InvoiceViewProps } from "./invoice-view-props";
 import type { useInvoiceRanking } from "./use-invoice-ranking";
@@ -64,9 +64,7 @@ export default function InvoiceModalBody({
         <ReportError issue={ranking.issue ?? "failed"} detail="invoices" retry={retry} />
       ) : waiting ? (
         <RowSkeleton label="Loading invoices" avatar />
-      ) : matches.length && !continuation ? (
-        <LocalRows key={dialog.key} rows={matches} render={(row, i) => render(row, i, false, !items)} />
-      ) : matches.length && continuation ? (
+      ) : matches.length ? (
         <>
           {matches.map((row, i) => render(row, i, false, !items))}
           <MoreRows query={continuation} />

@@ -1,16 +1,41 @@
-import type { OutstandingFilter, ReportKind } from "./contracts.ts";
+import type { InvoiceReport, OutstandingFilter, PeriodFilter, ReportKind, SnapshotStatus } from "./contracts.ts";
 import { parseOutstanding, parsePeriod } from "./filters.ts";
 
+export const reportRoot = ["suruchi-tally"] as const;
 export const reportFreshMs = 30_000;
 export const reportRetentionMs = 10 * 60_000;
 export const reportRefreshMs = 60_000;
 
 export function reportKey(scope: string | null, kind: ReportKind, filters: object) {
-  return ["suruchi-tally", scope, kind, filters] as const;
+  return [...reportRoot, scope, kind, filters] as const;
 }
 
-export function balanceKey(scope: string | null, kind: "receivables" | "payables", filters: OutstandingFilter) {
-  return ["suruchi-tally", scope, kind, "scroll", filters] as const;
+export function balanceKey(scope: string | null, kind: "receivables" | "payables", filters: OutstandingFilter, snapshot?: SnapshotStatus) {
+  const key = [...reportRoot, scope, kind, "scroll", filters] as const;
+  return snapshot ? [...key, snapshot] as const : key;
+}
+
+export function sidebarKey(scope: string | null) {
+  return [...reportRoot, scope, "sidebar-counts"] as const;
+}
+
+type InvoiceScope = Pick<InvoiceReport, "through" | "summary" | "totalInvoices">;
+
+export function invoiceListKey(
+  scope: string | null, kind: "sales" | "purchases", filters: PeriodFilter, first: InvoiceScope,
+) {
+  return [
+    ...reportRoot, scope, kind, "scroll", filters, first.through, first.summary.latestReceivedAt, first.totalInvoices,
+  ] as const;
+}
+
+export function invoiceRankingKey(
+  scope: string | null, kind: "sales" | "purchases", filters: PeriodFilter, report: InvoiceScope,
+) {
+  return [
+    ...reportRoot, scope, kind, filters.rankBy, filters.period, filters.bucket,
+    report.through, report.totalInvoices, report.summary.latestReceivedAt,
+  ] as const;
 }
 
 export function analyticsFilters(params: Record<string, unknown>) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allowsReportOrigin, isReportKind, parseInvoice, parseInvoicePage, parseOutstanding, parsePeriod } from "./filters.ts";
+import { allowsReportOrigin, exceedsPageLimit, isReportKind, parseInvoice, parseInvoicePage, parseOutstanding, parsePeriod } from "./filters.ts";
 
 test("period and dates are normalized and bounds are checked", () => {
   assert.deepEqual(parsePeriod({period:"90",bucket:"2026-12-15",page:"2",rankBy:"item"}), {period:90,bucket:"2026-12-15",page:2,rankBy:"item"});
@@ -28,4 +28,11 @@ test("invoice pagination accepts only complete ranking keys", () => {
   for (const key of [null, [], 45, "g".repeat(64), rankingKey.slice(1), rankingKey + "a"]) {
     assert.equal(parseInvoicePage({ rankingKey: key }), null);
   }
+});
+
+test("the HTTP boundary distinguishes oversized pages from missing page inputs", () => {
+  assert.equal(exceedsPageLimit(10000), false);
+  assert.equal(exceedsPageLimit("10001"), true);
+  assert.equal(exceedsPageLimit(10001), true);
+  assert.equal(exceedsPageLimit(undefined), false);
 });

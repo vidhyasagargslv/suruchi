@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readSidebarCounts, sidebarCounts } from "./sidebar-counts.ts";
 
-test("sidebar returns just the two counts from either database version", () => {
+test("sidebar accepts numeric counts and rejects legacy overview responses", () => {
   const counts = { receivables: 0, payables: 27 };
   assert.deepEqual(sidebarCounts(counts), counts);
   assert.deepEqual(sidebarCounts({
     receivables: { totals: { partyCount: 0 }, largest: [{ name: "Private" }] },
     payables: { totals: { partyCount: 27 } },
     sales: { gross: "20" },
-  }), counts);
+  }), null);
   for (const bad of [-1, 0.5, "1", null, {}, undefined]) {
     assert.equal(sidebarCounts({ receivables: bad, payables: 1 }), null);
   }

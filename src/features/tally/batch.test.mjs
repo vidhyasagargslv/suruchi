@@ -35,3 +35,9 @@ test("leaving a report stops queued reads", async () => {
   );
   assert.deepEqual(calls, [2]);
 });
+
+test("exports reject oversize and invalid page ranges before collecting", () => {
+  assert.throws(() => rest(200001, 20), /Narrow/);
+  assert.throws(() => rest(12, -1), /Narrow/);
+  assert.throws(() => rest(-1, 20), /Narrow/);
+});

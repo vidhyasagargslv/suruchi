@@ -35,9 +35,9 @@ const trends = [18, 26, 15, 31, 22, 34, 28].map((sales, i) => {
 const dates = { from: trends[0].start, through: trends[trends.length - 1].end };
 const total = (key: "sales" | "purchases") => String(trends.reduce((sum, row) => sum + Number(row[key]), 0));
 const ranking = [
-  { key: "ghee", name: "Cow ghee", amount: "42000", count: 12 },
-  { key: "butter", name: "Butter", amount: "28000", count: 8 },
-  { key: "cream", name: "Cream", amount: "14000", count: 4 },
+  { key: "ghee", quantity: null, unit: null, name: "Cow ghee", amount: "42000", count: 12 },
+  { key: "butter", quantity: null, unit: null, name: "Butter", amount: "28000", count: 8 },
+  { key: "cream", quantity: null, unit: null, name: "Cream", amount: "14000", count: 4 },
 ];
 const invoice: InvoiceRow = {
   id: "sample",

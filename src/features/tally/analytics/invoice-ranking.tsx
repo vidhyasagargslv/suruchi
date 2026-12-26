@@ -1,25 +1,17 @@
-import dynamic from "next/dynamic";
+import { InvoiceListDialog } from "./invoice-list-dialog";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Dropdown } from "@/components/ui/dropdown";
-import { ReportError } from "../components/report-error";
+import { SalesRanking } from "./sales-ranking";
 import { EmptyState } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
-import { RowSkeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import type { InvoiceRow, RankingRow } from "../contracts";
-import { money } from "../format";
 import { InvoiceDetails } from "./invoice-details";
-import { Modal } from "@/components/ui/modal";
-import { closeInvoices, invoiceSelection, openInvoices } from "./invoice-dialog";
+import { invoiceSelection, openInvoices } from "./invoice-dialog";
 import { PurchaseMix } from "./purchase-mix";
 import { useInvoiceRanking } from "./use-invoice-ranking";
 import type { InvoiceViewProps } from "./invoice-view-props";
-
-const InvoiceModalBody = dynamic(() => import("./invoice-modal"), {
-  loading: () => <RowSkeleton label="Loading invoices" avatar />,
-});
 
 export function InvoiceRanking(props: InvoiceViewProps) {
   const { report, filters, onFiltersChange: change, pending } = props;
@@ -35,7 +27,6 @@ export function InvoiceRanking(props: InvoiceViewProps) {
     openInvoices(row === "all" ? "all" : row.key);
   }
   const ranking = useInvoiceRanking(props, dialog, units);
-  const { qty, volume, ranks, failed, waiting, retry } = ranking;
   const render = (row: InvoiceRow, i: number, compact = false, hideParty = false) => (
     <InvoiceDetails
       key={row.id}
@@ -49,9 +40,6 @@ export function InvoiceRanking(props: InvoiceViewProps) {
   );
   const latest = report.invoices.slice(0, 5).map((row, i) => render(row, i, buying));
   const empty = !latest.length && <EmptyState>No invoices to display</EmptyState>;
-  const problem = (
-    <ReportError issue={ranking.issue ?? "failed"} detail="quantities" retry={retry} />
-  );
   return (
     <>
       {buying ? (
@@ -87,84 +75,15 @@ export function InvoiceRanking(props: InvoiceViewProps) {
         </div>
       ) : (
         <div className="lower report">
-          <div>
-            <div className="line">
-              <h2>Top {items ? "products" : "customers"}</h2>
-              <div className="tools">
-                {items && report.ranking.length > 0 && (
-                  <Dropdown
-                    label="Rank by"
-                    options={[
-                      { value: "value", label: "Value" },
-                      { value: "units", label: "Units" },
-                    ]}
-                    value={units ? "units" : "value"}
-                    onChange={(value) => setUnits(value === "units")}
-                  />
-                )}
-                <Dropdown
-                  label="Group by"
-                  options={
-                    [
-                      { value: "item", label: "Products" },
-                      { value: "party", label: "Customers" },
-                    ] as const
-                  }
-                  value={filters.rankBy}
-                  onChange={(rankBy) => {
-                    setUnits(false);
-                    change({ rankBy });
-                  }}
-                />
-              </div>
-            </div>
-            {units && failed ? (
-              problem
-            ) : units && waiting ? (
-              <RowSkeleton label="Loading quantities" />
-            ) : (
-              ranks.map((row) => {
-                const value = qty?.get(row.key);
-                const fraction = units
-                  ? volume(row) / (volume(ranks[0]) || 1)
-                  : Number(row.amount) / (Number(ranks[0].amount) || 1);
-                return (
-                  <button
-                    className="line wide item plain"
-                    key={row.key}
-                    aria-haspopup="dialog"
-                    onClick={(e) => choose(row, e.currentTarget)}
-                  >
-                    <span className="grow">
-                      <b>{row.name}</b>
-                      <small>
-                        {units
-                          ? value?.comparable
-                            ? value.quantity.toLocaleString("en-IN") + " " + (value.unit ?? "units")
-                            : "Mixed or missing units"
-                          : row.count + " invoices"}
-                      </small>
-                      <span className="bar" style={{ display: "block" }}>
-                        <i style={{ width: 100 * fraction + "%" }} />
-                      </span>
-                    </span>
-                    <span className="right">
-                      <b className="money">{money(row.amount, report.currency)}</b>
-                      <small>
-                        {((Number(row.amount) * 100) / (Number(report.rankTotal) || 1)).toFixed(1)}% of value
-                      </small>
-                    </span>
-                    <Icon name="next" />
-                  </button>
-                );
-              })
-            )}
-            {!ranks.length && (
-              <EmptyState icon="chart" title={items ? "No product breakdown" : "No customer breakdown"}>
-                {items ? "These invoices have no product lines to rank." : "These invoices have no customer names to rank."}
-              </EmptyState>
-            )}
-          </div>
+          <SalesRanking
+            report={report}
+            filters={filters}
+            onFiltersChange={change}
+            ranking={ranking}
+            units={units}
+            setUnits={setUnits}
+            choose={choose}
+          />
           <div className="panel ranking">
             <div className="line">
               <h3>Latest invoices</h3>
@@ -180,28 +99,7 @@ export function InvoiceRanking(props: InvoiceViewProps) {
         </div>
       )}
       {dialog && (
-        <Modal
-          title={dialog === "all" ? (buying ? "Purchase invoices" : "Sales invoices") : dialog.name}
-          onClose={closeInvoices}
-          subtitle={
-            <>
-              <span>
-                {dialog === "all" ? report.totalInvoices : dialog.count}{" "}
-                {(dialog === "all" ? report.totalInvoices : dialog.count) === 1 ? "invoice" : "invoices"}
-              </span>
-              {(dialog !== "all" || !report.bucket) && (
-                <strong>
-                  {dialog !== "all" && items && "Item value · "}
-                  <span className="money">
-                    {money(dialog === "all" ? report.summary.gross : dialog.amount, report.currency)}
-                  </span>
-                </strong>
-              )}
-            </>
-          }
-        >
-          <InvoiceModalBody report={report} filters={filters} dialog={dialog} ranking={ranking} render={render} />
-        </Modal>
+        <InvoiceListDialog report={report} filters={filters} dialog={dialog} ranking={ranking} render={render} />
       )}
     </>
   );

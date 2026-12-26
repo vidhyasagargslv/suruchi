@@ -1,5 +1,7 @@
 # Suruchi dashboard operation
 
+[Documentation](README.md) · [Architecture](architecture.md) · [Report API](rfcs/0006-report-api.md) · [Database runbook](../supabase/README.md)
+
 Open `/dashboard` to see sales invoices, purchase invoices, and outstanding bills. The bridge does not supply purchase orders. Suruchi does not infer payments or settlement from outstanding snapshots.
 
 ## Application configuration
@@ -17,7 +19,7 @@ The browser uses the Next.js report routes. The server forwards report calls to 
 ## One-time Supabase setup
 
 1. Disable public registration and anonymous sign-ins in Supabase Auth. Every account in the project can read all reports. Bootstrap the first account through an administrator. There is no separate reporting membership step.
-2. For a fresh database, apply the migrations in order. For an existing Tally project with the reporting API already installed, apply only missing migrations in order, including the authenticated reports migration, then `20261222131155_sidebar_counts.sql` and `20261222131205_ranked_invoices.sql`. Until both updates are installed the app can still use the older overview and invoice detail queries. Never replay the Tally Bridge baseline.
+2. For a fresh database, follow the [migration instructions](../README.md#run-database-migrations). For existing Tally, compare the [recorded ledger](../supabase/README.md#hosted-tally) with the target before any change. Both optimizations are already recorded there. Never replay the bridge baseline. The [data platform RFC](rfcs/0007-data-platform.md) explains dependency order and compatibility.
 3. Keep `tally_bridge` private. Only the authenticated role needs execution of `public.suruchi_report`. The function checks the verified request identity and scopes reports to the single configured company. Clients receive no direct table grants.
 4. Verify that `tally_bridge.source_company` contains exactly one row.
 
@@ -46,17 +48,17 @@ The sidebar carries the reporting period between screens. A copied URL can retai
 
 1. A direct visit or reload verifies the Supabase user on the server. The initial page calls `public.suruchi_report` with that user's session. A request-local React Query cache hydrates the browser with the validated result.
 2. Sidebar links and dashboard cards update browser history within the mounted dashboard. The URL selects the report component. Back and Forward restore the corresponding view. Opening a link in another tab starts a new server render.
-3. Cached data is scoped to the account, report and filters. Fresh data is reused for 30 seconds. Older results can appear immediately while the active view refreshes. Unused report queries are normally removed after 10 minutes. Sign-out cancels queries and clears the cache.
-4. Main reports poll every 60 seconds only while the tab is visible and the window has focus. Returning to a stale screen can trigger a refresh. Invoice details and sidebar counts have no periodic timer. Use **Profile → Refresh reports** to invalidate the report cache.
+3. Cached data is scoped to the account, report and filters. The default freshness window is 30 seconds. Invoice lists and bill details follow the parent report version without their own polling timer. Older results can appear immediately while the active view refreshes. Unused report queries are normally removed after 10 minutes. Sign-out cancels queries and clears the cache.
+4. Main reports poll every 60 seconds only while the tab is visible and the window has focus. Returning to a stale screen can trigger a refresh. Invoice details, ranked pages and sidebar counts have no periodic timer. Sidebar counts also skip focus and reconnect refresh. Use **Profile → Refresh reports** to invalidate report queries. See the [cache policy](rfcs/0005-rendering.md).
 5. Browser reads use authenticated POST requests under `/api/dashboard/`. The server checks the request origin, session and filters. Report responses are private and uncached by HTTP. Only the authenticated public RPC can access the private reporting helpers.
 
 ## Diagnosing network activity
 
 - An initial overview provides both sidebar counts. Opening a detail URL directly can call `/api/dashboard/sidebar` for just those two numbers.
 - A desktop balance report can call the same endpoint twice. The first request loads parties. The second includes a party key and loads its bills. Additional requests can fetch another page. Compare filters locally without sharing financial data.
-- A ranked invoice dialog requests up to 20 matching invoices at a time. The server groups repeated item lines by invoice. Mixed or missing units have no quantity total. Older databases use a slower detail lookup until both migrations are present.
+- A ranked invoice dialog requests up to 20 matching invoices at a time. The server groups repeated item lines by invoice. Mixed or missing units have no quantity total. Both sidebar and ranked invoice migrations are required. Check the ledger if counts disappear or invoice reports return invalid responses.
 - A request may be canceled if navigation or a filter change makes its result obsolete. Development remounts are checked before sending the request. Persistent cancellations without a replacement result, repeated server renders on fresh sidebar revisits, or HTTP errors warrant investigation.
-- For a 401, sign in again. For a 403, check the session type, reporting role and project configuration. For a 503, verify connectivity and that the project contains exactly one source company. Inspect server logs without logging credentials, filter bodies or report rows.
+- For a 401, sign in again. For a 403, check the request origin, authenticated account, RPC grants and whether the project contains exactly one source company. The current database function returns `PT403` when that scope check fails. For a 503, check server configuration, Auth availability and RPC connectivity. Inspect server logs without logging credentials, filter bodies or report rows.
 
 To check a change, run `npm run build` and `npm run start`. In the browser Network panel, visit each report, then revisit it within 30 seconds with the same filters. Check that the heading and amount update, no fresh report is requested on the revisit, and Back, Forward and refresh still work. Measure navigation to the first displayed KPI separately from the rolling animation.
 

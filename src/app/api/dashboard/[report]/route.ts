@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getReportingSession } from "@/lib/auth/reporting-access";
 import { fetchReportingRpc } from "@/lib/auth/reporting-rpc";
-import { allowsReportOrigin, isReportKind, parseInvoice, parseInvoicePage, parseOutstanding, parsePeriod, toRecord } from "@/features/tally/filters";
+import { collect } from "@/features/tally/batch";
+import { parseExportPages } from "@/features/tally/export-pages";
+import { ReportRequestError } from "@/features/tally/read-report";
+import { isReportPayload } from "@/features/tally/report-payload";
+import { allowsReportOrigin, exceedsPageLimit, isReportKind, parseInvoice, parseInvoicePage, parseOutstanding, parsePeriod, toRecord } from "@/features/tally/filters";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,20 +55,37 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
       return reply({ error: "Invalid report filters." }, 400);
     }
     const filters = toRecord(values);
+    if (report !== "invoice" && (exceedsPageLimit(filters.page) ||
+      ((report === "receivables" || report === "payables") && exceedsPageLimit(filters.billPage)))) {
+      return reply({ error: "Narrow the report to load more records." }, 400);
+    }
     const parsed = report === "invoice" ? parseInvoice(filters)
       : report === "receivables" || report === "payables" ? parseOutstanding(filters)
       : report === "overview" ? parsePeriod(filters) : parseInvoicePage(filters);
     if (!parsed) return reply({ error: "Invalid invoice filter." }, 400);
-    const result = await fetchReportingRpc(session.client, report, parsed);
-    if (result.status === 401) return reply({ error: "Sign in to access reporting." }, 401);
-    if (result.status === 403) return reply({ error: "Reporting access is not available for this workspace." }, 403);
-    if (result.status === 400) return reply({ error: "Invalid report filters." }, 400);
-    if (result.status === 200) {
-      if (result.data === null && report === "invoice") return reply({ error: "Invoice not found." }, 404);
-      if (result.data && typeof result.data === "object" && !Array.isArray(result.data)) return reply(result.data);
+    const client = session.client;
+    const stop = new AbortController();
+    const signal = AbortSignal.any([request.signal, stop.signal]);
+    const load = async (params: object) => {
+      const result = await fetchReportingRpc(client, report, params, signal);
+      if (result.status === 401) throw new ReportRequestError(401, "Sign in to access reporting.");
+      if (result.status === 403) throw new ReportRequestError(403, "Reporting access is not available for this workspace.");
+      if (result.status === 400) throw new ReportRequestError(400, "Invalid report filters.");
+      if (result.status !== 200) throw new Error("Reporting API unavailable.");
+      if (result.data === null && report === "invoice") throw new ReportRequestError(404, "Invoice not found.");
+      if (!isReportPayload(report, result.data)) throw new ReportRequestError(502, "Invalid report response.");
+      return result.data;
+    };
+    if (!("exportPages" in filters)) return reply(await load(parsed));
+    const pages = parseExportPages(report, filters);
+    if (!pages) return reply({ error: "Invalid export pages." }, 400);
+    try {
+      return reply(await collect(pages, signal, load));
+    } finally {
+      stop.abort();
     }
-    throw new Error("Reporting API unavailable.");
-  } catch {
+  } catch (error) {
+    if (error instanceof ReportRequestError) return reply({ error: error.message }, error.status);
     // Never log financial records, search terms, credentials or database errors.
     console.error("[dashboard] report request failed", { report });
     return reply({ error: "Could not refresh this report." }, 503);

@@ -1,3 +1,5 @@
+import { maxReportPage } from "./contracts.ts";
+
 // Bound concurrent reads, preserve the server's page order and cancel on navigation.
 export async function collect<T, R>(items: T[], signal: AbortSignal, load: (item: T) => Promise<R>) {
   const out = new Array<R>(items.length);
@@ -21,6 +23,6 @@ export async function collect<T, R>(items: T[], signal: AbortSignal, load: (item
 }
 export function rest(count: number, size: number) {
   const pages = Math.ceil(count / size);
-  if (!Number.isFinite(pages) || pages > 10000) throw new Error("Narrow the report before exporting.");
+  if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(size) || size < 1 || pages > maxReportPage) throw new Error("Narrow the report before exporting.");
   return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => i + 2);
 }

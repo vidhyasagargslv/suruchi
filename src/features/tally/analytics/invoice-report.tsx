@@ -1,13 +1,17 @@
+import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useWorkspaceScope } from "../query-provider";
 import { useSearchParams } from "next/navigation";
 import { ExportButton } from "../components/export-button";
 import { PeriodControl } from "../components/period-control";
-import type { PeriodFilter } from "../contracts";
-import { useTallyReport } from "../query-provider";
-import { analyticsFilters } from "../report-cache";
+import type { InvoiceReport as Report, PeriodFilter } from "../contracts";
+import { useTallyReport } from "../use-tally-report";
+import { invoiceListKey, analyticsFilters } from "../report-cache";
 import { ReportFrame, updateUrl } from "../report-frame";
 import { InvoiceReportView } from "./invoice-view";
 
 export default function InvoiceReport({ kind }: { kind: "sales" | "purchases" }) {
+  const client = useQueryClient();
+  const scope = useWorkspaceScope();
   const params = useSearchParams();
   const filters = analyticsFilters(Object.fromEntries(params.entries()));
   const query = useTallyReport(kind, filters);
@@ -30,7 +34,9 @@ export default function InvoiceReport({ kind }: { kind: "sales" | "purchases" })
                 ? async (signal) => {
                     const { exportInvoices, invoiceRows } = await import("../collections");
                     signal.throwIfAborted();
-                    return exportInvoices(kind, data, await invoiceRows(kind, filters, data, signal));
+                    const key = invoiceListKey(scope, kind, filters, data);
+                    const cached = client.getQueryData<InfiniteData<Report>>(key);
+                    return exportInvoices(kind, data, await invoiceRows(kind, filters, data, signal, cached?.pages));
                   }
                 : undefined
             }

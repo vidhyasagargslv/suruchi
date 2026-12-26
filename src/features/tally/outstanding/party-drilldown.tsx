@@ -5,17 +5,17 @@ import { OverdueStatus } from "../components/overdue-status";
 import { ReportError } from "../components/report-error";
 import { BillSkeleton } from "../components/report-skeleton";
 import { blocksCachedData, reportIssue } from "../report-issue";
-import { useState, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Draft } from "./bill-draft";
 import { MoreRows } from "@/components/ui/infinite-list";
 import { uniqueRows } from "../scroll-pages";
-import { useBalances } from "../query-provider";
+import { useBalances } from "./use-balances";
 import type { OutstandingFilter, OutstandingReport } from "../contracts";
 import { Avatar } from "@/components/ui/avatar";
-import { Modal } from "@/components/ui/modal";
 import { money } from "@/features/tally/format";
 import { Icon } from "@/components/ui/icon";
 import { businessDate, dueLabel } from "./format";
+
 type Props = {
   party: string;
   report: OutstandingReport;
@@ -24,93 +24,10 @@ type Props = {
   change: (changes: Partial<OutstandingFilter>) => void;
 };
 
-function Draft({
-  report,
-  filters,
-  party,
-  onClose,
-}: {
-  report: OutstandingReport;
-  filters: OutstandingFilter;
-  party: string;
-  onClose: () => void;
-}) {
-  const pay = report.side === "payable";
-  const area = useRef<HTMLTextAreaElement>(null);
-  const [message, setMessage] = useState("Copy text");
-  const draft = useQuery({
-    queryKey: ["draft", report.side, party, filters, report.status.capturedAt],
-    refetchInterval: false,
-    refetchOnWindowFocus: false,
-    gcTime: 0,
-    queryFn: async ({ signal }) => {
-      const { allBills } = await import("../collection-rows");
-      signal.throwIfAborted();
-      const bills = await allBills(pay ? "payables" : "receivables", filters, party, signal);
-      const p = report.selected?.party;
-      if (!p || bills.length !== p.billCount) throw new Error("Refresh balances before drafting.");
-      return (
-        (pay
-          ? "Suruchi payments to " + p.name
-          : "Hello " + p.name + ",\nOur records at Suruchi show the following open invoices") +
-        " as of " +
-        businessDate(report.status.asOfDate) +
-        ":\n\n" +
-        bills
-          .map(
-            (b) =>
-              b.reference + " · " + money(b.pending, report.currency) + " · due " + businessDate(b.dueDate),
-          )
-          .join("\n") +
-        "\n\nTotal listed: " +
-        money(p.pending, report.currency) +
-        (pay
-          ? ""
-          : "\nPlease confirm the expected payment date or share payment details if already settled. Thank you.")
-      );
-    },
-  });
-  const draftIssue = reportIssue(draft.error, draft.isPaused);
-  async function copy() {
-    const field = area.current;
-    if (!field) return;
-    field.select();
-    try {
-      await navigator.clipboard.writeText(field.value);
-      setMessage("Copied");
-    } catch {
-      setMessage("Select and copy the text above");
-    }
-  }
-  return (
-    <Modal title={pay ? "Payment summary" : "Reminder draft"} onClose={onClose}>
-      {draftIssue ? (
-        <ReportError issue={draftIssue} detail="the draft" retry={() => draft.refetch()} busy={draft.isFetching} />
-      ) : draft.data ? (
-        <>
-          <textarea
-            ref={area}
-            aria-label="Editable message"
-            defaultValue={draft.data}
-            onChange={() => setMessage("Copy text")}
-          />
-          <button className="wide dark" onClick={copy} aria-live="polite">
-            {message}
-          </button>
-        </>
-      ) : (
-        <div className="skeleton-metric" role="status" aria-label="Preparing draft">
-          <span className="skeleton-block" style={{ height: 175, marginTop: 14 }} />
-          <span className="skeleton-block" style={{ height: 38 }} />
-        </div>
-      )}
-    </Modal>
-  );
-}
 export function PartyDrilldown({ party, report, filters, pending, change }: Props) {
   const pay = report.side === "payable";
   const [draft, setDraft] = useState(false);
-  const query = useBalances(pay ? "payables" : "receivables", { ...filters, party }, !pending);
+  const query = useBalances(pay ? "payables" : "receivables", { ...filters, party }, report.status, !pending);
   const data = query.data?.pages[0];
   const selected = data?.selected;
   const issue = reportIssue(query.error, query.isPaused);

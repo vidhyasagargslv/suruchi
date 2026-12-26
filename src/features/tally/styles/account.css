@@ -1,15 +1,8 @@
-.suruchi {
-  display: flow-root;
-  min-height: 100dvh;
-  --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
-}
-.suruchi nav a {
-  text-decoration: none;
-}
 .suruchi .account {
   position: relative;
 }
 .suruchi .owner {
+  white-space: nowrap;
   padding: 4px 12px 4px 4px;
   margin-inline: -4px -12px;
   border: none;
@@ -23,6 +16,8 @@
 }
 @media (max-width: 680px) {
   .suruchi .owner {
+    gap: 6px;
+    font-size: 11px;
     margin-inline: -4px;
   }
 }
@@ -47,4 +42,17 @@
   width: 100%;
   justify-content: start;
   border: 0;
+}
+.suruchi .account .owner b {
+  max-width: min(28vw, 16rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suruchi .account-menu .sign-out,
+.suruchi .account-menu .sign-out:hover {
+  color: var(--negative);
+}
+.suruchi .account-menu .sign-out:hover,
+.suruchi .account-menu .sign-out:focus-visible {
+  background: var(--negative-soft);
 }

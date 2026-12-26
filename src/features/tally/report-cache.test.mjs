@@ -3,12 +3,13 @@ import test from "node:test";
 import { hydrate, QueryClient } from "@tanstack/react-query";
 import { initialQuery, initialState } from "./initial-query.ts";
 import {
-  analyticsFilters, balanceFilters, balanceKey, reportFreshMs, reportKey, watchScreenFocus,
+  analyticsFilters, balanceFilters, balanceKey, invoiceListKey, invoiceRankingKey,
+  reportFreshMs, reportKey, reportRoot, sidebarKey, watchScreenFocus,
 } from "./report-cache.ts";
 
-const summary = { gross: "100", priorGross: "80", invoices: 1, priorInvoices: 1 };
-const period = { currency: "INR", from: "2026-12-01", through: "2026-12-07" };
-const balance = { status: { hasSnapshot: true }, totals: { amount: "100", partyCount: 1 }, largest: [] };
+import { summary, period, invoices, balances } from "./report-fixtures.mjs";
+
+const balance = { ...balances(), largest: [] };
 const overview = { ...period, sales: summary, purchases: summary, trends: [], receivables: balance, payables: balance };
 
 test("hydration reuses a fresh overview only for its account and period", async () => {
@@ -32,10 +33,7 @@ for (const kind of ["sales", "purchases"]) {
   test(kind + " matches interactive filters and rejects a mismatched RPC result", () => {
     const params = { period: "7", bucket: "2026-12-04", page: "3" };
     const query = initialQuery("a", kind, params);
-    const data = {
-      ...period, summary, ranking: [], rankTotal: "100", invoices: [], trend: [],
-      entity: kind === "sales" ? "sales_invoice" : "purchase_invoice",
-    };
+    const data = invoices(kind);
     assert.deepEqual(query.key, reportKey("a", kind, analyticsFilters(params)));
     assert.deepEqual(query.filters, { period: 7, page: 1, bucket: params.bucket, rankBy: "item" });
     assert.equal(initialState(query, { ...data, entity: "wrong" }), null);
@@ -50,10 +48,7 @@ for (const kind of ["receivables", "payables"]) {
   test(kind + " hydrates page one separately from search and party drilldowns", () => {
     const params = { age: "week", party: "A", search: "private", page: "5", billPage: "3" };
     const query = initialQuery("a", kind, params);
-    const data = {
-      ...balance, currency: "INR", side: kind === "receivables" ? "receivable" : "payable",
-      filtered: balance.totals, parties: [], buckets: [], pageSize: 20,
-    };
+    const data = balances(kind);
     const filters = balanceFilters(params);
     const key = balanceKey("a", kind, { ...filters, party: null });
     assert.equal(query.filters.search, "");
@@ -94,4 +89,29 @@ test("refresh requires both a visible document and a focused window and removes 
   focused = false;
   win.dispatchEvent(new Event("blur"));
   assert.deepEqual(states, [true, false, false, false, true]);
+});
+
+test("sidebar and invoice observers preserve their cache identities across navigation", () => {
+  const data = invoices();
+  const filters = analyticsFilters({ period: 90, bucket: data.bucket });
+  const list = invoiceListKey("a", "sales", filters, data);
+  const ranking = invoiceRankingKey("a", "sales", filters, data);
+  assert.deepEqual(reportRoot, ["suruchi-tally"]);
+  assert.deepEqual(sidebarKey("a"), [...reportRoot, "a", "sidebar-counts"]);
+  assert.deepEqual(list, [...reportRoot, "a", "sales", "scroll", filters, data.through,
+    data.summary.latestReceivedAt, data.totalInvoices]);
+  assert.deepEqual(ranking, [...reportRoot, "a", "sales", "item", 90, data.bucket, data.through,
+    data.totalInvoices, data.summary.latestReceivedAt]);
+  assert.notDeepEqual(list, invoiceListKey("b", "sales", filters, data));
+  const updated = { ...data, summary: { ...data.summary, latestReceivedAt: "2026-12-08T00:00:00Z" } };
+  assert.notDeepEqual(ranking, invoiceRankingKey("a", "sales", filters, updated));
+});
+
+test("bill pages follow snapshot activation without changing the party list key", () => {
+  const filters = balanceFilters({ party: "abc" });
+  const { status } = balances();
+  const key = balanceKey("a", "receivables", filters, status);
+  assert.deepEqual(key, balanceKey("a", "receivables", filters, { ...status }));
+  assert.notDeepEqual(key, balanceKey("a", "receivables", filters, { ...status, activatedAt: "2026-12-08T00:00:00Z" }));
+  assert.notDeepEqual(key, balanceKey("a", "receivables", { ...filters, party: null }));
 });

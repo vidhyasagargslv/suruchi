@@ -1,3 +1,8 @@
+.suruchi {
+  display: flow-root;
+  min-height: 100dvh;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
 .suruchi aside {
   position: fixed;
   width: 224px;
@@ -44,6 +49,7 @@
   margin-bottom: 4px;
 }
 .suruchi nav a {
+  text-decoration: none;
   position: relative;
   isolation: isolate;
 }
@@ -59,11 +65,6 @@
 .suruchi nav small:nth-of-type(2) {
   margin-top: 29px;
 }
-.suruchi .farm {
-  width: calc(100% + 34px);
-  height: auto;
-  margin: auto -17px 18px;
-}
 .suruchi .owner,
 .suruchi .flex,
 .suruchi .line,
@@ -73,9 +74,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.suruchi .owner {
-  white-space: nowrap;
 }
 .suruchi .avatar {
   width: 34px;

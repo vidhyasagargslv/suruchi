@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { quantities, rankingQuantities, ringDash, slices } from "./ranking.ts";
+import { rankingQuantities, ringDash, slices } from "./ranking.ts";
 
 test("material slices leave room for spend outside the top results", () => {
   const rows = [{ amount: "20" }, { amount: "55" }];
@@ -12,21 +12,6 @@ test("material slices leave room for spend outside the top results", () => {
     ],
   );
   assert.equal(slices(rows, "0")[0].percent, 0);
-});
-
-test("unit ranking ignores inward lines and marks missing or mixed quantities", () => {
-  const line = { item: "Ghee", unit: "kg", quantity: "-1.5", direction: "out" };
-  const rows = quantities([
-    line,
-    line,
-    { ...line, direction: "in" },
-    { ...line, item: "Oil", quantity: null },
-    { ...line, item: "Milk" },
-    { ...line, item: "Milk", unit: "L" },
-  ]);
-  assert.deepEqual(rows.get("Ghee"), { quantity: 3, unit: "kg", comparable: true });
-  assert.equal(rows.get("Milk").comparable, false);
-  assert.equal(rows.get("Oil").comparable, false);
 });
 
 test("ring gaps preserve small slices and leave a full circle seamless", () => {
@@ -44,7 +29,7 @@ test("server quantities preserve item identities and skip mixed or unknown units
     { key: "c", name: "Cream", quantity: null, unit: null },
     { key: "d", name: "Oil", quantity: "4", unit: "" },
   ];
-  const values = rankingQuantities(rows, true, []);
+  const values = rankingQuantities(rows);
   assert.equal(values.size, 2);
   assert.equal(values.get("a").quantity, 5.5);
   assert.equal(values.get("b").quantity, 2);

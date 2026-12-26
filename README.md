@@ -2,6 +2,15 @@
 
 Suruchi is a private owner dashboard built with Next.js App Router and strict TypeScript.
 
+## Documentation
+
+Start with the [application architecture](docs/architecture.md) for the system diagram, request sequence and access boundaries. The [module index](docs/README.md) links each dashboard screen, workflow and shared service to its RFC.
+
+- [Dashboard operation](docs/dashboard-operation.md) covers setup, verification and troubleshooting.
+- [Report API](docs/rfcs/0006-report-api.md) defines inputs, responses and error handling.
+- [Data platform](docs/rfcs/0007-data-platform.md) explains the bridge schema and migration dependencies.
+- [RFC template](docs/rfcs/template.md) and [maintenance guide](docs/README.md#maintaining-an-rfc) describe how to document changes.
+
 ## Run locally
 
 Use Node.js 22.13 or newer and npm. Configure [Supabase](#supabase) before starting the development server.
@@ -25,7 +34,7 @@ npm run supabase:check
 
 This verifies the project URL and publishable key without querying finance records. The dashboard uses Supabase Auth for sign-in and the signed-in account’s session for read-only report calls through the Supabase Data API. See [Dashboard operation](docs/dashboard-operation.md) for the required access setup. The app does not apply migrations.
 
-The pinned Supabase CLI is initialized in `supabase/`. See the [local database guide](supabase/README.md) before using any remote migration command, and the [dashboard plan and data audit](docs/dashboard-plan.md) before wiring reports.
+The pinned Supabase CLI is initialized in `supabase/`. Read the [local database guide](supabase/README.md) before using any remote migration command. For changes to a report, check its [module RFC](docs/README.md#module-index) and the [source data limitations](docs/dashboard-plan.md).
 
 ## Run database migrations
 

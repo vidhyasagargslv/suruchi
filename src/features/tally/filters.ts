@@ -1,4 +1,4 @@
-import { ages, periods, reportKinds } from "./contracts.ts";
+import { ages, maxReportPage, periods, reportKinds } from "./contracts.ts";
 import type { Age, BalanceSort, InvoiceRequest, OutstandingFilter, Period, PeriodFilter, ReportKind } from "./contracts.ts";
 
 export function isReportKind(value: string): value is ReportKind {
@@ -8,11 +8,14 @@ export function isReportKind(value: string): value is ReportKind {
 function choice<T extends string>(value: unknown, choices: readonly T[], fallback: T): T {
   return typeof value === "string" ? choices.find((entry) => entry === value) ?? fallback : fallback;
 }
+export function exceedsPageLimit(value: unknown) {
+  return (typeof value === "number" || typeof value === "string") && Number(value) > maxReportPage;
+}
 function page(value: unknown) {
   const n = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
-  return Number.isInteger(n) && n >= 1 && n <= 10000 ? n : 1;
+  return Number.isInteger(n) && n >= 1 && n <= maxReportPage ? n : 1;
 }
-function day(value: unknown) {
+export function day(value: unknown) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + "T00:00:00Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;

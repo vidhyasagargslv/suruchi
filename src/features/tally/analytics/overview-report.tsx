@@ -1,7 +1,7 @@
 import { useSearchParams } from "next/navigation";
 import { AsOfBadge } from "../components/as-of-badge";
 import { PeriodControl } from "../components/period-control";
-import { useTallyReport } from "../query-provider";
+import { useTallyReport } from "../use-tally-report";
 import { analyticsFilters } from "../report-cache";
 import { ReportFrame, updateUrl } from "../report-frame";
 import { OverviewReportView } from "./overview-view";

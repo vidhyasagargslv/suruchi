@@ -2,7 +2,7 @@ import { useState } from "react";
 import { RowSkeleton } from "@/components/ui/skeleton";
 import { ReportError } from "../components/report-error";
 import { blocksCachedData, reportIssue } from "../report-issue";
-import { useTallyReport } from "../query-provider";
+import { useTallyReport } from "../use-tally-report";
 import type { InvoiceEntity } from "../contracts";
 import { InvoiceDisclosure, InvoiceLines, type InvoiceDisplayProps } from "./invoice-disclosure";
 

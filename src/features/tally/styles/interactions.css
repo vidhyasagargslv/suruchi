@@ -21,9 +21,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .suruchi {
-    --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
-  }
   .suruchi :is(button, nav a),
   .suruchi summary,
   .suruchi .search {

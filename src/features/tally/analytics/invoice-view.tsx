@@ -41,7 +41,11 @@ export function InvoiceReportView(props: InvoiceViewProps) {
           <Stat label="Prior invoices" value={s.priorInvoices} note={"Previous " + filters.period + " days"} />
         </ReportHero>
       )}
-      {s.invoices > 0 && report.trend.length > 0 && <InvoiceTrend {...props} />}
+      {/* Daily and five-day buckets can share start dates. Mount at final heights
+          so CSS height transitions never compound the period change transforms. */}
+      {s.invoices > 0 && report.trend.length > 0 && (
+        <InvoiceTrend key={filters.period} {...props} />
+      )}
       {pending ? (
         <RankingSkeleton buying={buying} />
       ) : empty === "bucket" ? (

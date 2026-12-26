@@ -1,37 +1,40 @@
-# Suruchi dashboard: data audit and implementation plan
+# Dashboard data audit
 
-The [HTML prototype](../reference/SuruchiV3.html) uses seeded examples. It defines screen behavior, not accounting rules. Validate each user-visible metric against the live Tally Bridge reporting contract before displaying it as fact.
+[Documentation](README.md) · [Architecture](architecture.md) · [Reporting database](rfcs/0007-data-platform.md)
 
-## Prototype vs data
+**Status** Superseded implementation plan. This page preserves the data questions raised by the [seeded prototype](../reference/SuruchiV3.html). The [module RFCs](README.md#module-index) describe current behavior. Keep the prototype out of production builds and financial test expectations.
 
-| Screen | Supported from Tally Bridge | Gaps and treatment |
+## What the source can establish
+
+| Question | Available evidence | Interpretation limit |
 | --- | --- | --- |
-| Overview | Current receivables and payables, overdue balances, largest open customer/supplier balances; invoice-header totals and trends by date. | Outstanding uses the active snapshot for each side. The 7/30/90-day choice applies to sales/purchases, not outstanding. If invoice coverage is unknown for the selected window, show a coverage warning, not a confident zero. |
-| Receivables and Payables | Snapshot status, business as-of date, bill reference/date, due date, current pending amount, currency, overdue/aging and bill counts. Search, sort, filters and copy-only drafts can use these fields. | Report unknown due dates separately. No city in the party master; no payment allocations or authoritative original/paid amount in the outstanding views. Do not invent a join to invoices by party name, bill reference or date. Show pending amount with available fields. |
-| Sales and Purchases | Invoice date, voucher identity/number/type, party name and gross amount; latest invoices, invoice counts, prior-period comparison, chart buckets and scoped invoice lines. Lines carry quantity, unit and signed amount. | Use gross invoiced totals, not cash collected or net sales after returns. Invoice detail supports multiple lines and distinct invoice counts. Missing outstanding snapshot rows do not prove settlement. No authoritative period Paid/Collected, invoice payment status or applied-payment totals from this feed. |
-| Rankings, material mix and exports | Party rankings from invoice gross; product/material value from eligible item lines; filtered CSV and editable reminder/payment-summary copy. | ID fields are nullable. Until stable identity is populated, use exact names for clearly labeled report grouping, not to join records or merge through fuzzy matching. Keep mixed units separate. Compute material share against the same included line-value denominator, not gross invoices including taxes/charges. Use only confirmed export fields and proper CSV quoting/formula safety. |
+| How much is open? | Active customer and supplier snapshots, pending amounts, references, business dates and due dates | A missing row cannot prove settlement. The views do not establish original or paid amounts, allocation history or a party's city |
+| How much was invoiced? | Voucher headers with dates, gross amounts, type, number and party | Gross invoiced amounts do not measure cash collected, net sales after returns or purchases ordered |
+| What contributed to the total? | Header gross for parties, eligible line amounts for products and materials | Taxes and charges can cause a difference. Material share uses the eligible line-value denominator |
+| How many invoices or units? | Distinct voucher IDs, line quantities and unit fields | Multiple lines can belong to one invoice. Missing or mixed units limit quantity aggregation |
+| Who owes a payment? | Pending bills and aging in the relevant snapshot | A reminder or payment summary is editable text. Neither a payment nor a delivery is recorded |
 
-Use voucher headers for invoice volume and gross totals; use item lines only for item metrics and detail, joined by tenant, company, entity and voucher GUID. Preserve PostgreSQL numeric precision for money. If prior-period coverage is missing or its total is zero, show unavailable/new activity instead of a bogus percentage.
+Use tenant, company, entity and voucher GUID to associate scoped header and line data. When a source ID is absent, exact names can group records within the report. Names, dates and references alone cannot reliably join outstanding bills to invoices. Preserve PostgreSQL numeric precision for financial amounts.
 
-## Freshness rules
+## Unresolved source limitations
 
-- Show three different concepts: accounting **as-of date**, **last source capture/activation** (or invoice ingestion watermark), and **last successful app refresh**. New ingestion can be a backfill of old vouchers. Never use the newest invoice's business date or a successful HTTP call as proof that Tally is up to date.
-- Outstanding reports use only activated, complete snapshots. The current receiver rejects an empty records array. A zero-balance transition needs an explicit verified-empty snapshot contract before we can trust that zero; until then, show the last confirmed snapshot with a stale/unknown warning when appropriate.
-- For invoice reports, certify the window with a scope-specific ingestion watermark and coverage range. Show no coverage, stale data, missing snapshot, verified empty, refresh failure, and loading as distinct states. When a refresh fails, retain the last good data with its age and a visible warning.
-- TanStack Query owns server state. Start with `staleTime: 0`, refetch on mount/focus/reconnect and every 60 seconds while visible, plus manual refresh. Tune polling to the bridge's actual sync cadence and service load. Cancel obsolete reads and retry only transient errors. Invalidate affected scope after a trusted sync event if one becomes available.
-- Scope query keys by approved user, report and normalized filters. Have the Supabase report RPC resolve the sole company and tenant before each report. Clear cached private reports on logout or scope changes. Do not persist financial responses to browser storage or share them through CDN/server caches. If one request needs several related reads, use a consistent read-only database snapshot.
+- **Coverage.** A recent ingestion timestamp can describe a backfill. Certifying a whole invoice window would require a scope-specific coverage range from the sender. A zero prior denominator cannot support a percentage increase.
+- **Empty snapshots.** The bridge receiver rejects an empty records array. A verified transition to no outstanding bills needs a source contract that explicitly confirms completeness. A UI state for zero bills cannot itself establish this condition.
+- **Freshness.** Compare the accounting date, source capture or receipt, activation and application refresh separately. See [time and accounting boundaries](architecture.md#time-and-accounting-boundaries).
+- **Consistency.** A multi-page export can span source changes. [Count checks](rfcs/0014-exports.md) detect some inconsistencies but cannot prove snapshot isolation across requests.
 
-## Build order
+## Decisions since the prototype
 
-1. **Safe reporting access.** Keep `tally_bridge` private. Verify the signed-in account on every server read; use a separate least-privilege, read-only reporting identity and narrow outputs. No service-role key in the browser. Reconcile the existing schema/migration baseline in an isolated environment before any hosted change.
-2. **One real slice.** Overview receivables card → receivables list → one party's outstanding bills. Reconcile it against a redacted Tally report for the same company and business date, including counts and amounts. Then repeat for payables.
-3. **Sales and purchases.** Add 7/30/90-day windows, comparison chart, rankings and invoice drilldown. Keep full-period KPIs separate from an explicitly labeled selected chart bucket; the bucket scopes rankings, latest invoices and exports as in the prototype. Do not call data current until ingestion coverage is proven.
-4. **Complete the workflows.** Add aging/search/sort/pagination, CSV and copy-only drafts. Reuse the existing dashboard components, themes and motion support. Add authentication failures, stale/offline states and mobile/keyboard coverage.
+| Original planning area | Current implementation |
+| --- | --- |
+| Access and data scope | [Session checks](rfcs/0002-authentication.md) and a [single-company reporting RPC](rfcs/0007-data-platform.md) |
+| First report and repeat visits | [Server hydration](rfcs/0005-rendering.md) and account-scoped TanStack Query with 30-second default freshness |
+| Shared UI state | [URL history](rfcs/0004-navigation.md) for shareable choices, local React state for temporary interactions |
+| Balance workflows | [Receivables](rfcs/0009-receivables.md) and [Payables](rfcs/0010-payables.md) with independent snapshot dates |
+| Invoice workflows | [Sales](rfcs/0011-sales.md) and [Purchases](rfcs/0012-purchases.md) with [ranked drill-down](rfcs/0013-invoices.md) |
 
-Use thin App Router routes, a server-only reporting layer with validated inputs and typed report contracts, and a dashboard-scoped TanStack Query provider. Keep filters/date range/sort/page in the URL where appropriate; use Zustand for shared UI only (e.g. sidebar and temporary panel state), not invoices, payments, authorization, filters already in the URL, or the existing theme preference.
+## Reconciliation checks
 
-## Release checks
-
-- Match Tally totals with the same as-of date and scope; reject cross-company reads and isolate caches when user or company changes.
-- Cover multi-line invoices, absent item details, mixed units, unknown due dates, aging boundaries, partial and verified-empty snapshots, backfills and failed refresh. Never classify an omitted bill as settled.
-- Verify API contracts, decimal precision, CSV quoting, table pagination, chart selection and keyboard/mobile interactions. Run lint, type checks, unit tests and production build as required by [AGENTS.md](../AGENTS.md).
+1. Compare the same company, currency, date range and snapshot side with a trusted Tally report. Compare invoice counts as well as gross and pending totals.
+2. Exercise multi-line invoices, missing item names, mixed units, unknown due dates, backfills, empty filters and incomplete snapshots with synthetic data.
+3. Follow the [operational checks](dashboard-operation.md#verify) and [engineering rules](../AGENTS.md). Record any remaining coverage gaps before presenting additional metrics.

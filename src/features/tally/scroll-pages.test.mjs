@@ -15,3 +15,8 @@ test("keeps server ordering and stable identities across batch boundaries", () =
     ["Z", "D", "A"],
   );
 });
+
+test("infinite scroll stops at the last supported page even if more rows exist", () => {
+  assert.equal(nextBatch(9999, 20, 200001, 20), 10000);
+  assert.equal(nextBatch(10000, 20, 200001, 20), undefined);
+});
