@@ -5,8 +5,8 @@ export type Screen = Exclude<ReportKind, "invoice">;
 
 export const reports = {
   overview: { title: "Dashboard", icon: "grid" },
-  receivables: { title: ledgerMode ? "Customer Ledger" : "Receivables", icon: "in" },
-  payables: { title: ledgerMode ? "Supplier Ledger" : "Payables", icon: "out" },
+  receivables: { title: ledgerMode ? "Customer Balances" : "Receivables", icon: "in" },
+  payables: { title: ledgerMode ? "Supplier Balances" : "Payables", icon: "out" },
   sales: { title: "Sales", icon: "sales" },
   purchases: { title: "Purchases", icon: "buy" },
 } as const satisfies Record<Screen, { title: string; icon: string }>;
