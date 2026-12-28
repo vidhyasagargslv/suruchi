@@ -6,13 +6,13 @@
 
 Suruchi is a private Next.js App Router application for inspecting one Tally company's invoices and outstanding bills. The dashboard needs a useful first render, fast repeat navigation and an explicit distinction between source data freshness and browser cache freshness.
 
-**Both report paths use the signed-in user's session.** The Next.js server calls a single authenticated Postgres function directly during rendering. Subsequent browser reads reach the same function through a Next.js route handler.
+**Both report paths use the signed-in user's session.** The Next.js server calls the applicable authenticated Postgres function directly during rendering. Subsequent browser reads reach the same function through a Next.js route handler.
 
 ## Scope and exclusions
 
 The [application](../src/app) owns authentication screens, server rendering and HTTP handlers. [Tally features](../src/features/tally) own report interactions and presentation. [Server libraries](../src/lib/auth) verify identity and call Supabase. [SQL migrations](../supabase/migrations) define the bridge schema and reporting logic. The upstream Tally sender and the hosted project's administrative settings are external.
 
-The five screens are overview, receivables, payables, sales and purchases. Account creation is a separate privileged write. The application does not post vouchers, send reminders, reconcile payments or manage a queue of sync jobs.
+The default screens are overview, Customer Ledger, Supplier Ledger, sales and purchases. A build-time switch restores the previous bill-wise pair. Account creation is a separate privileged write. The application does not post vouchers, send reminders, reconcile payments or manage a queue of sync jobs.
 
 ## Decision and flow
 
@@ -28,6 +28,7 @@ flowchart TB
   subgraph Web["Next.js server"]
     Page["Dashboard layout and initial report"]
     API["Report POST handlers"]
+    Ledger["Ledger balance receiver"]
     Session["Session verification"]
     Read["Reporting RPC client"]
     Action["Sign-in and sign-out actions"]
@@ -35,7 +36,7 @@ flowchart TB
   end
   subgraph Backend["Supabase project"]
     Auth["Supabase Auth"]
-    RPC["public.suruchi_report"]
+    RPC["suruchi_report or suruchi_ledger_report"]
     Private["Private reporting helpers and views"]
     Data["tally_bridge data"]
     Ingest["Bridge receiver functions"]
@@ -55,9 +56,12 @@ flowchart TB
   Create --> Session
   Create -->|server admin client| Auth
   Sender["External Tally sender"] --> Ingest --> Data
+  Sender -->|SYSTEM_TOKEN| Ledger -->|Privileged RPC| Data
 ```
 
 The sender delivers invoices, masters and outstanding snapshot parts independently of browser requests. A refresh reads what the bridge has already accepted. It cannot start a Tally sync.
+
+[RFC 0018](rfcs/0018-bridge-ingestion.md) defines the ingestion boundary. The existing EXE posts to a Supabase Edge Function using `SYSTEM_TOKEN`. This repository packages a copy for new installations. [RFC 0019](rfcs/0019-party-ledgers.md) adds a ledger receiver and verified voucher links. Both Edge Functions use the same machine authentication and restricted receiver RPCs. The dashboard continues to read through user sessions.
 
 ### Next.js rendering boundaries
 
@@ -147,7 +151,8 @@ The SQL API supports pages 1 through 10,000. The [application limit](../src/feat
 ### Time and accounting boundaries
 
 - Invoice windows end on the current business day in `Asia/Kolkata`. A voucher date describes the transaction. `latestReceivedAt` describes receipt of data and can move on a backfill.
-- Receivables and payables each have a snapshot. `asOfDate` governs aging, `capturedAt` records source capture and `activatedAt` records activation. The two sides can refer to different dates.
+- Ledger mode uses one atomic balance snapshot and a separate invoice feed. The authenticated ledger RPC handles both sides, overview and sidebar counts without reading bill snapshots. The effective date determines estimated FIFO ageing.
+- In bill-wise mode receivables and payables each have a snapshot. `asOfDate` governs aging, `capturedAt` records source capture and `activatedAt` records activation. The two sides can refer to different dates.
 - A query's `dataUpdatedAt` describes an application cache update. Neither a recent fetch nor a recent voucher certifies full source coverage.
 - Invoice header gross, eligible line value and current pending bills have different meanings. A missing bill cannot establish settlement. A missing snapshot cannot establish zero debt.
 

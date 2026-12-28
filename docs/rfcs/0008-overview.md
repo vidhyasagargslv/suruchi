@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Default balance cards and largest parties use ledger amounts and estimated FIFO overdue via the ledger RPC. Legacy bill totals apply only to bill-wise builds.
+
 ## Context and goals
 
 The dashboard gives the owner a single view of recent invoicing and outstanding exposure. The date range must remain meaningful even when the two outstanding snapshots were captured on different days.

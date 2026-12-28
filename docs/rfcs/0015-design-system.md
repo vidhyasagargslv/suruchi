@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Ledger routes use reduced desktop sidebar padding to accommodate the longer labels. The site icon reuses the Suruchi brand mark.
+
 ## Context and goals
 
 Five financial screens and the sign-in flow need consistent controls, readable numbers and accessible keyboard behavior at narrow and wide widths.

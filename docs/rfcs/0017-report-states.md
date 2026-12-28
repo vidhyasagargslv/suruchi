@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Ledger reports distinguish missing snapshots, no matching parties, stale cutoffs and unclassified balances. A party with no matched invoices can still owe money.
+
 ## Context and goals
 
 Users must be able to distinguish waiting, a missing source, an empty filter, a failed request and a previous successful result. A failed fetch must never look like zero debt or zero sales.

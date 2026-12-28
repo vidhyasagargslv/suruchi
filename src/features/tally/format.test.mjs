@@ -1,3 +1,4 @@
+import {ledgerMode} from "./ledger-mode.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { money, shortDate } from "./format.ts";
@@ -29,7 +30,7 @@ test("overview and invoice headers compare the same accounting period", () => {
 test("only named detail reports resolve under the dynamic dashboard route", () => {
   assert.deepEqual(
     detailReports.map((key) => reports[key].title),
-    ["Receivables", "Payables", "Sales", "Purchases"],
+    ledgerMode ? ["Customer Ledger", "Supplier Ledger", "Sales", "Purchases"] : ["Receivables", "Payables", "Sales", "Purchases"],
   );
   for (const key of detailReports) assert.equal(isDetailReport(key), true);
   for (const key of ["overview", "invoice", "toString", "", "Sales"])

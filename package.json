@@ -13,6 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --experimental-strip-types --test \"src/**/*.test.mjs\"",
+    "bridge:install": "node scripts/install-bridge.mjs",
+    "bridge:test": "node --experimental-strip-types --test scripts/install-bridge.test.mjs scripts/receiver.test.mjs",
     "supabase:check": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/check-supabase.mjs"
   },
   "dependencies": {

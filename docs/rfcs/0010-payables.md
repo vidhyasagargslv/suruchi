@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · This bill-wise screen is preserved behind the build switch. The default Supplier Ledger ages eligible purchases and displays the full linked history.
+
 ## Context and goals
 
 Owners need the outstanding supplier liability and a reliable distinction between overdue bills and amounts due soon. The reference day must remain the supplier snapshot date even if viewed later.

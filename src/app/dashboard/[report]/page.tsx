@@ -1,3 +1,4 @@
+import {resolveSlug} from "@/features/tally/ledger-mode";
 import { isDetailReport } from "@/features/tally/reports";
 import { ReportSkeleton } from "@/features/tally/components/report-skeleton";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ export default async function ReportPage({
   params: Promise<{ report: string }>;
   searchParams: Promise<ReportParams>;
 }) {
-  const { report } = await params;
+  const report = resolveSlug((await params).report);
   if (!isDetailReport(report)) notFound();
   return (
     <Suspense fallback={<ReportSkeleton kind={report} />}>

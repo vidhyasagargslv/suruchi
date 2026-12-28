@@ -25,6 +25,8 @@ These RFCs describe the implementation reviewed at `a03e35f`. The unit of docume
 | Presentation | [0015 — Shared UI and component gallery](rfcs/0015-design-system.md) | Reusable controls, typography and development previews |
 | Presentation | [0016 — Theme and motion](rfcs/0016-motion.md) | Theme preference, transitions and reduced motion |
 | Presentation | [0017 — Report loading, empty states and recovery](rfcs/0017-report-states.md) | Differentiate missing data, errors, stale values and access loss |
+| Platform | [0018 — Bridge ingestion and client deployment](rfcs/0018-bridge-ingestion.md) | EXE authentication, new API and migration conventions, existing receiver installation |
+| Reports | [0019 — Customer and supplier ledgers](rfcs/0019-party-ledgers.md) | Closing balances, invoice identity, estimated ageing and rollout |
 
 ## Practical guides
 

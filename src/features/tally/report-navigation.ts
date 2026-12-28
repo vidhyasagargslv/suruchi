@@ -1,9 +1,10 @@
+import { resolveSlug } from "./ledger-mode.ts";
 import { isDetailReport, type Screen } from "./reports.ts";
 
 export function reportScreen(path: string): Screen | null {
   if (path === "/dashboard") return "overview";
   if (!path.startsWith("/dashboard/")) return null;
-  const slug = path.slice("/dashboard/".length);
+  const slug = resolveSlug(path.slice("/dashboard/".length));
   return isDetailReport(slug) ? slug : null;
 }
 

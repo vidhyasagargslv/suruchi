@@ -1,17 +1,19 @@
+import { ledgerMode } from "../ledger-mode.ts";
 import type { Age, OutstandingReport } from "../contracts";
 import { money } from "../format";
 
 export const ages: Record<Age, string> = {
-  all: "All dues",
-  overdue: "Overdue",
+  "all-ledgers": "All ledgers", zero:"Zero balances", opposite:"Opposite balances",
+  all: ledgerMode ? "Balances due" : "All dues",
+  overdue: ledgerMode ? "Est. overdue (>30d)" : "Overdue",
   week: "Due within 7d",
   later: "Due later",
-  current: "Current",
+  current: ledgerMode ? "0–30 days" : "Current",
   "1-30": "1–30 days",
   "31-60": "31–60 days",
   "61-90": "61–90 days",
   "91+": "91+ days",
-  unknown: "Unknown due date",
+  unknown: ledgerMode ? "Unclassified" : "Unknown due date",
 };
 const colors = ["#d1d4cd", "#f4bd49", "#ee9224", "#e56835", "var(--for-light, #b9472f) var(--for-dark, #ff846f)", "#888b91"];
 

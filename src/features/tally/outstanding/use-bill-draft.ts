@@ -15,6 +15,9 @@ export function useBillDraft(report: OutstandingReport, filters: OutstandingFilt
       signal.throwIfAborted();
       const p = report.selected?.party;
       if (!p || p.key !== party) throw new Error("Refresh balances before drafting.");
+      if(report.ledger) return (pay ? "Payment summary for " : "Hello ") + p.name +
+        ",\nOur ledger shows a balance of " + money(p.pending, report.currency) + " as of " + businessDate(report.status.asOfDate) +
+        (pay ? "." : ". Please confirm the expected payment date or share details if already paid. Thank you.");
       const [bills] = await billGroups(pay ? "payables" : "receivables", filters, report, [p], signal, () => [report]);
       return (
         (pay

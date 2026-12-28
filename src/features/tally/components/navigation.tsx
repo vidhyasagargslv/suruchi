@@ -1,3 +1,4 @@
+import { ledgerMode, reportSlug } from "../ledger-mode.ts";
 import * as m from "motion/react-m";
 import { useReducedMotion } from "motion/react";
 import { navigateReport } from "../report-navigation";
@@ -18,7 +19,7 @@ export function Navigation({ path }: { path: string }) {
   function link(kind: Screen) {
     const { title, icon } = reports[kind];
     const slug = kind === "overview" ? "" : kind;
-    const href = slug ? "/dashboard/" + slug : "/dashboard";
+    const href = slug ? "/dashboard/" + reportSlug(slug) : "/dashboard";
     const target = period === 30 ? href : href + "?period=" + period;
     const count = slug === "receivables" || slug === "payables" ? counts?.[slug] : null;
     return (
@@ -56,7 +57,7 @@ export function Navigation({ path }: { path: string }) {
       <Brand />
       <nav aria-label="Reports">
         {link("overview")}
-        <small>Outstanding</small>
+        <small>{ledgerMode ? "Ledgers" : "Outstanding"}</small>
         {link("receivables")}
         {link("payables")}
         <small>Intelligence</small>

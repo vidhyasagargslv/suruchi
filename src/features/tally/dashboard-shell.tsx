@@ -22,7 +22,7 @@ export function DashboardShell({ children, username }: { children: ReactNode; us
             Tally reports <span className="mut">/</span>
             {path === "/dashboard"
               ? "Overview"
-              : /receivables|payables/.test(path)
+              : /customer-ledger|supplier-ledger/.test(path) ? "Ledgers" : /receivables|payables/.test(path)
                 ? "Outstanding"
                 : "Intelligence"}
           </div>

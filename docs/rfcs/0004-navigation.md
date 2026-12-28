@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · The default page slugs are customer-ledger and supplier-ledger. The legacy routes below apply only to bill-wise builds.
+
 ## Context and goals
 
 Users move among five reports frequently. They need linkable screens, working browser history and immediate reuse of already loaded results.

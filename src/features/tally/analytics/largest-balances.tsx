@@ -1,3 +1,4 @@
+import { reportSlug, ledgerMode } from "../ledger-mode.ts";
 import { Amount } from "@/components/ui/amount";
 import { navigateReport } from "../report-navigation";
 import { useState } from "react";
@@ -19,7 +20,7 @@ export default function LargestBalances({ report, period }: { report: OverviewRe
       <div className="line">
         <h2>Largest balances</h2>
         {largest.length > 0 && (
-          <Button variant="view-all" onClick={() => navigateReport("/dashboard/" + kind + "?period=" + period)}>
+          <Button variant="view-all" onClick={() => navigateReport("/dashboard/" + reportSlug(kind) + "?period=" + period)}>
             View all <Icon name="next" />
           </Button>
         )}
@@ -37,7 +38,7 @@ export default function LargestBalances({ report, period }: { report: OverviewRe
           onClick={() =>
             navigateReport(
               "/dashboard/" +
-                kind +
+                reportSlug(kind) +
                 "?period=" +
                 period +
                 "&party=" +
@@ -60,8 +61,8 @@ export default function LargestBalances({ report, period }: { report: OverviewRe
       {!largest.length && (
         <EmptyState title={status.hasSnapshot ? "No open balances" : "Awaiting Tally sync"}>
           {status.hasSnapshot
-            ? `No outstanding bills for ${side.toLowerCase()} in the latest snapshot.`
-            : `Balances will appear when Tally sends the first ${kind} report.`}
+            ? `No balances due for ${side.toLowerCase()} in the latest snapshot.`
+            : `Balances will appear when Tally sends the first ${ledgerMode ? "ledger" : kind} report.`}
         </EmptyState>
       )}
     </section>

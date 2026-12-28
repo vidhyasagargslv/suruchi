@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · This bill-wise screen is preserved behind the build switch. The default Customer Ledger uses the shared layout with a closing balance and invoice history.
+
 ## Context and goals
 
 Owners need the total to collect and a path from an overdue amount to the customer's open bills. Searching for one reference should leave the overall financial position visible.
