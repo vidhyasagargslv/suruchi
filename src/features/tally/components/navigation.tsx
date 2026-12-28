@@ -6,7 +6,6 @@ import Link from "next/link";
 import { reports, type Screen } from "../reports";
 import { parsePeriod } from "../filters";
 import { useSearchParams } from "next/navigation";
-import { useSidebarCounts } from "../use-sidebar-counts";
 import { Brand } from "@/components/brand";
 import { Icon } from "@/components/ui/icon";
 import { GoldenCountryside } from "./golden-countryside";
@@ -15,13 +14,11 @@ export function Navigation({ path }: { path: string }) {
   const reduce = useReducedMotion();
   const params = useSearchParams();
   const { period } = parsePeriod({ period: params.get("period") });
-  const counts = useSidebarCounts(path === "/dashboard");
   function link(kind: Screen) {
     const { title, icon } = reports[kind];
     const slug = kind === "overview" ? "" : kind;
     const href = slug ? "/dashboard/" + reportSlug(slug) : "/dashboard";
     const target = period === 30 ? href : href + "?period=" + period;
-    const count = slug === "receivables" || slug === "payables" ? counts?.[slug] : null;
     return (
       <Link
         href={target}
@@ -48,7 +45,6 @@ export function Navigation({ path }: { path: string }) {
         )}
         <Icon name={icon} />
         {title}
-        {count != null && <span>{count}</span>}
       </Link>
     );
   }

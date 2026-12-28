@@ -14,12 +14,12 @@ The [dashboard layout](../../src/app/dashboard/layout.tsx), [shell](../../src/fe
 
 ## Decision and flow
 
-The shell keeps the header and content slot mounted. [Navigation](../../src/features/tally/components/navigation.tsx) renders links, active indicators and counts. The [account menu](../../src/features/tally/components/account-menu.tsx) is keyed by pathname so an open menu or create-user dialog closes on screen changes.
+The shell keeps the header and content slot mounted. [Navigation](../../src/features/tally/components/navigation.tsx) renders links and active indicators. The [account menu](../../src/features/tally/components/account-menu.tsx) is keyed by pathname so an open menu or create-user dialog closes on screen changes.
 
 1. A direct load uses the App Router page. Unknown detail slugs return a 404.
 2. For ordinary in-dashboard links, [navigation](../../src/features/tally/report-navigation.ts) pushes a different URL into history and scrolls to the top. Modified clicks and new tabs keep native link behavior.
 3. [DashboardReport](../../src/features/tally/dashboard-report.tsx) observes the pathname and selects the view. [Filter changes](../../src/features/tally/report-frame.tsx) replace the current URL and remove cleared parameters. Browser Back and Forward restore the corresponding view.
-4. The overview publishes validated party counts into the sidebar cache. On another screen a separate observer can request missing or stale counts. A late overview must not overwrite newer counts.
+4. Sidebar links show report names without numbers. The shell does not request sidebar counts or publish them from the overview.
 
 ## Interfaces and invariants
 
@@ -39,11 +39,11 @@ Native history keeps the dashboard provider mounted and avoids repeated server n
 
 ## Failure modes and security
 
-A route change cannot authorize a read. Every new data request still requires a session. A failed counts query hides the counts. It must not block the report or substitute zero.
+A route change cannot authorize a read. Every new data request still requires a session.
 
 ## Verification
 
-Check [navigation tests](../../src/features/tally/report-navigation.test.mjs) and [count tests](../../src/features/tally/sidebar-counts.test.mjs). Visit Sales for 90 days, open Payables and then Purchases. Confirm the period survives. Test Back, Forward, a new tab, a reload and an unknown slug.
+Check [navigation tests](../../src/features/tally/report-navigation.test.mjs) and confirm no sidebar count request fires. Visit Sales for 90 days, open Payables and then Purchases. Confirm the period survives. Test Back, Forward, a new tab, a reload and an unknown slug.
 
 ## Change and recovery
 

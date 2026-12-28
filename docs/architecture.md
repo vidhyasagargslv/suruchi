@@ -82,7 +82,7 @@ The shell composes navigation and the account menu. Both use the same account-sc
 
 | Area | Data and interaction owner | Presentation |
 | --- | --- | --- |
-| [Shell](rfcs/0004-navigation.md) | Navigation reads sidebar counts. The account menu owns refresh, theme, provisioning and sign-out controls | Persistent rail and header |
+| [Shell](rfcs/0004-navigation.md) | Navigation shows report names without counts. The account menu owns refresh, theme, provisioning and sign-out controls | Persistent rail and header |
 | [Outstanding balances](rfcs/0009-receivables.md) | The controller owns filters and paging. The selected party and its draft each use a separate query | Summary, filters, table and desktop panel or mobile sheet |
 | [Invoices](rfcs/0013-invoices.md) | The ranking controller owns selection, units and the URL dialog. The list owns its paging | Sales rankings, purchase mix and a shared invoice dialog |
 | [Motion](rfcs/0016-motion.md) | Report effects animate period changes across distinct Sales and Purchases chart instances. Amount counters track visits separately from query freshness | The streamed comparison panel starts its own counters |

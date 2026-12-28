@@ -7,7 +7,6 @@ import { Icon } from "@/components/ui/icon";
 import { ComparisonSkeleton, LargestSkeleton } from "../components/report-skeleton";
 import { AsOfBadge } from "@/features/tally/components/as-of-badge";
 import { money } from "@/features/tally/format";
-import { usePublishSidebarCounts } from "../use-sidebar-counts";
 import type { OverviewReport, Period } from "../contracts";
 import { reports, detailReports } from "../reports";
 import { trackCardHover } from "./card-hover";
@@ -31,7 +30,6 @@ export function OverviewReportView({
   period: Period;
   checkedAt: number;
 }) {
-  usePublishSidebarCounts(report, checkedAt);
   const hasActivity = report.sales.invoices > 0 || report.purchases.invoices > 0;
   const amount = (value: string) => money(value, report.currency);
   return (
