@@ -1,3 +1,4 @@
+import {reportSlug} from "./ledger-mode.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { exportInvoices, exportOutstanding, invoiceRows } from "./collections.ts";
@@ -9,7 +10,7 @@ for (const kind of ["sales", "purchases"]) {
   test(kind + " CSV preserves filters, escaping and decimal values across pages", async (t) => {
     const report = invoices(kind);
     t.mock.method(globalThis, "fetch", async (url, { body }) => {
-      assert.equal(url, "/api/dashboard/" + kind);
+      assert.equal(url, "/api/dashboard/" + reportSlug(kind));
       assert.deepEqual(JSON.parse(body), { ...filters, page: 2 });
       return Response.json({ ...report, invoices: [{ ...invoice, id: "2", number: "INV-2", party: "=1+2" }] });
     });
@@ -30,7 +31,7 @@ for (const kind of ["receivables", "payables"]) {
     const input = { age: "week", search: "Farm", page: 1 };
     t.mock.method(globalThis, "fetch", async (url, { body }) => {
       const params = JSON.parse(body);
-      assert.equal(url, "/api/dashboard/" + kind);
+      assert.equal(url, "/api/dashboard/" + reportSlug(kind));
       assert.deepEqual(params, { ...input, party: "key", billPage: params.billPage });
       return Response.json(billPage(report, params.billPage));
     });

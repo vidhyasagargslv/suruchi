@@ -1,3 +1,4 @@
+import { reportSlug } from "../ledger-mode.ts";
 import { CloudOff, LockKeyhole, RefreshCw, TriangleAlert } from "lucide-react";
 import { blocksCachedData, type ReportIssue } from "../report-issue";
 import { reports, type Screen } from "../reports";
@@ -25,7 +26,7 @@ export function ReportError({
       "Check your connection and try again.",
     ],
   }[issue];
-  const path = kind && kind !== "overview" ? "/dashboard/" + kind : "/dashboard";
+  const path = kind && kind !== "overview" ? "/dashboard/" + reportSlug(kind) : "/dashboard";
   return (
     <div className={`report-error${stale || detail ? " inline-error" : ""}`} role="alert">
       <span className="error-icon"><Icon aria-hidden /></span>

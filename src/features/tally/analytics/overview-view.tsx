@@ -1,3 +1,4 @@
+import { reportSlug, ledgerMode } from "../ledger-mode.ts";
 import { Amount } from "@/components/ui/amount";
 import { navigateReport } from "../report-navigation";
 import dynamic from "next/dynamic";
@@ -6,7 +7,6 @@ import { Icon } from "@/components/ui/icon";
 import { ComparisonSkeleton, LargestSkeleton } from "../components/report-skeleton";
 import { AsOfBadge } from "@/features/tally/components/as-of-badge";
 import { money } from "@/features/tally/format";
-import { usePublishSidebarCounts } from "../use-sidebar-counts";
 import type { OverviewReport, Period } from "../contracts";
 import { reports, detailReports } from "../reports";
 import { trackCardHover } from "./card-hover";
@@ -30,7 +30,6 @@ export function OverviewReportView({
   period: Period;
   checkedAt: number;
 }) {
-  usePublishSidebarCounts(report, checkedAt);
   const hasActivity = report.sales.invoices > 0 || report.purchases.invoices > 0;
   const amount = (value: string) => money(value, report.currency);
   return (
@@ -46,7 +45,7 @@ export function OverviewReportView({
               onPointerEnter={trackCardHover}
               onPointerLeave={trackCardHover}
               onPointerCancel={trackCardHover}
-              onClick={() => navigateReport("/dashboard/" + key + "?period=" + period)}
+              onClick={() => navigateReport("/dashboard/" + reportSlug(key) + "?period=" + period)}
             >
               <span className="line">
                 <span className="flex">
@@ -64,7 +63,9 @@ export function OverviewReportView({
                 }
                 className={
                   balance
-                    ? data.status.hasSnapshot && Number(data.totals.overdue) > 0 ? "red" : "mut"
+                    ? data.status.hasSnapshot && Number(data.totals.overdue) > 0
+                      ? "red"
+                      : "mut"
                     : key === "sales" && Number(data.gross) > Number(data.priorGross)
                       ? "green"
                       : "mut"
@@ -73,22 +74,29 @@ export function OverviewReportView({
                 {balance ? (
                   !data.status.hasSnapshot ? (
                     "Awaiting Tally sync"
-                  ) : data.totals.billCount ? (
+                  ) : (ledgerMode ? data.totals.partyCount : data.totals.billCount) ? (
                     <>
-                      <Amount>{amount(data.totals.overdue)}</Amount> overdue
+                      <Amount>{amount(data.totals.overdue)}</Amount> {ledgerMode ? "est. overdue" : "overdue"}
                     </>
+                  ) : ledgerMode ? (
+                    "No balance due"
                   ) : (
                     "No open bills"
                   )
+                ) : data.invoices ? (
+                  comparison(data, period)
                 ) : (
-                  data.invoices ? comparison(data, period) : "No invoices this period"
+                  "No invoices this period"
                 )}
               </small>
               <span className="when">
                 {balance ? (
                   <>
                     {data.status.hasSnapshot && <AsOfBadge date={data.status.asOfDate} compact />}
-                    {data.status.asOfDate && olderThanDay(data.status.capturedAt, checkedAt) && " · Stale"}
+                    {data.status.asOfDate &&
+                      ((ledgerMode && data.status.asOfDate < report.through) ||
+                        olderThanDay(data.status.capturedAt, checkedAt)) &&
+                      " · Stale"}
                   </>
                 ) : (
                   "Last " + period + " days"

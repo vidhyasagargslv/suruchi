@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Two additive ledger migrations provide private snapshot staging, verified ID links and a separate authenticated ledger RPC. The original five files remain the baseline.
+
 ## Context and goals
 
 Financial reports need consistent company scope and accounting rules across server rendering, interactive views and exports. The database is the authority for allowed scope, grouping and totals.
@@ -9,6 +11,8 @@ Financial reports need consistent company scope and accounting rules across serv
 ## Scope and exclusions
 
 Versioned [migrations](../../supabase/migrations), receiver boundaries, private reporting views and the public report RPC. The external sender, its schedule and hosted configuration are outside this repository's application runtime.
+
+See [RFC 0018](0018-bridge-ingestion.md) for receiver installation, machine authentication and migration ownership. The original bridge baseline is applied once per fresh project.
 
 ## Decision and flow
 

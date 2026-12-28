@@ -11,6 +11,8 @@ export type InvoiceDisplayProps = {
   index: number;
   compact?: boolean;
   hideParty?: boolean;
+  estimate?: string;
+  aged?: boolean;
 };
 
 export function InvoiceDisclosure({
@@ -19,6 +21,8 @@ export function InvoiceDisclosure({
   index,
   compact = false,
   hideParty = false,
+  estimate,
+  aged,
   open,
   onOpenChange,
   children,
@@ -59,7 +63,8 @@ export function InvoiceDisclosure({
             <span className="flex">
               <span className="right">
                 <b className="money">{money(invoice.gross, currency)}</b>
-                <small>{invoice.type}</small>
+                <small className={aged ? "red" : undefined}>{invoice.type}</small>
+                {estimate && <small>Est. pending {estimate}</small>}
               </span>
               <Icon name="next" />
             </span>

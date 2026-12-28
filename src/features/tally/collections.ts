@@ -32,6 +32,9 @@ export async function exportOutstanding(
     new Set(parties.map((p) => p.key)).size === parties.length &&
     matchesTotal(parties.map((p) => p.pending), report.filtered.amount) &&
     matchesTotal(parties.map((p) => p.overdue), report.filtered.overdue));
+  if(report.ledger) return csvFile(kind==="receivables"?"customer-ledger":"supplier-ledger",
+    ["Party","As of","Closing balance "+report.currency,"Direction","Estimated overdue","Unclassified","Invoices"],
+    parties.map(p=>[text(p.name),text(report.status.asOfDate),decimal(p.closing??null),text(p.direction??null),decimal(p.overdue),decimal(p.unclassified??null),decimal(String(p.billCount))]));
   const groups = await billGroups(kind, filters, report, parties, signal, cachedBills);
   const records = parties.flatMap((party, i) => {
     const bills = groups[i];

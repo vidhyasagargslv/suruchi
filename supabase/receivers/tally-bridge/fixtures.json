@@ -1,0 +1,240 @@
+{
+  "sales_invoice": {
+    "entity": "sales_invoice",
+    "company": "Example Trading",
+    "records": [
+      {
+        "guid": "567c9ff5-4820-43e8-8755-b1fa56471322",
+        "alter_id": 3018,
+        "master_id": 718,
+        "voucher_number": "SAL-0321",
+        "voucher_type": "Sales",
+        "date": "2026-12-17",
+        "effective_date": "",
+        "reference": "WEB-209",
+        "order_numbers": [
+          "SO-119"
+        ],
+        "party": "Example Retail",
+        "party_gstin": "",
+        "place_of_supply": "Karnataka",
+        "narration": "",
+        "is_invoice": true,
+        "is_cancelled": false,
+        "is_optional": false,
+        "is_deleted": false,
+        "total_amount": 1180,
+        "ledger_entries": [
+          {
+            "ledger": "Example Retail",
+            "amount": -1180,
+            "is_debit": true,
+            "is_party": true,
+            "is_tax": false,
+            "gst_duty_head": "",
+            "bill_allocations": [
+              {
+                "name": "SAL-0321",
+                "bill_type": "New Ref",
+                "amount": -1180
+              }
+            ]
+          },
+          {
+            "ledger": "Output CGST",
+            "amount": 90,
+            "is_debit": false,
+            "is_party": false,
+            "is_tax": true,
+            "gst_duty_head": "CGST",
+            "bill_allocations": []
+          },
+          {
+            "ledger": "Output SGST",
+            "amount": 90,
+            "is_debit": false,
+            "is_party": false,
+            "is_tax": true,
+            "gst_duty_head": "SGST",
+            "bill_allocations": []
+          }
+        ],
+        "inventory_entries": [
+          {
+            "item": "Example Item",
+            "qty": 10,
+            "unit": "NOS",
+            "rate": 100,
+            "discount": 0,
+            "amount": 1000,
+            "godown": "Main Location",
+            "batch": "",
+            "order_no": "SO-119",
+            "hsn_code": "9405",
+            "direction": "out",
+            "batch_allocations": [
+              {
+                "godown": "Main Location",
+                "batch": "",
+                "qty": 10,
+                "amount": 1000,
+                "destination_godown": "",
+                "order_no": "SO-119"
+              }
+            ],
+            "ledger_allocations": [
+              {
+                "ledger": "Sales Account",
+                "amount": 1000
+              }
+            ]
+          }
+        ],
+        "taxes": [
+          {
+            "ledger": "Output CGST",
+            "amount": 90
+          },
+          {
+            "ledger": "Output SGST",
+            "amount": 90
+          }
+        ]
+      }
+    ]
+  },
+  "purchase_invoice": {
+    "entity": "purchase_invoice",
+    "company": "Example Trading",
+    "records": [
+      {
+        "guid": "b6d2f4da-7b48-4d13-a998-bb14d447c251",
+        "alter_id": 3021,
+        "master_id": 721,
+        "voucher_number": "PUR-0145",
+        "voucher_type": "Purchase",
+        "date": "2026-12-17",
+        "effective_date": "",
+        "reference": "SUP-882",
+        "order_numbers": [],
+        "party": "Example Components",
+        "party_gstin": "",
+        "place_of_supply": "Karnataka",
+        "narration": "",
+        "is_invoice": true,
+        "is_cancelled": false,
+        "is_optional": false,
+        "is_deleted": false,
+        "total_amount": 1180,
+        "ledger_entries": [
+          {
+            "ledger": "Example Components",
+            "amount": 1180,
+            "is_debit": false,
+            "is_party": true,
+            "is_tax": false,
+            "gst_duty_head": "",
+            "bill_allocations": [
+              {
+                "name": "SUP-882",
+                "bill_type": "New Ref",
+                "amount": 1180
+              }
+            ]
+          },
+          {
+            "ledger": "Input CGST",
+            "amount": -90,
+            "is_debit": true,
+            "is_party": false,
+            "is_tax": true,
+            "gst_duty_head": "CGST",
+            "bill_allocations": []
+          },
+          {
+            "ledger": "Input SGST",
+            "amount": -90,
+            "is_debit": true,
+            "is_party": false,
+            "is_tax": true,
+            "gst_duty_head": "SGST",
+            "bill_allocations": []
+          }
+        ],
+        "inventory_entries": [
+          {
+            "item": "Example Item",
+            "qty": 10,
+            "unit": "NOS",
+            "rate": 100,
+            "discount": 0,
+            "amount": -1000,
+            "godown": "Main Location",
+            "batch": "",
+            "order_no": "",
+            "hsn_code": "9405",
+            "direction": "in",
+            "batch_allocations": [],
+            "ledger_allocations": [
+              {
+                "ledger": "Purchase Account",
+                "amount": -1000
+              }
+            ]
+          }
+        ],
+        "taxes": [
+          {
+            "ledger": "Input CGST",
+            "amount": 90
+          },
+          {
+            "ledger": "Input SGST",
+            "amount": 90
+          }
+        ]
+      }
+    ]
+  },
+  "receivable": {
+    "entity": "outstandings",
+    "version": 1,
+    "company": "Example Trading Co",
+    "company_guid": "example-tally-company-guid",
+    "side": "receivable",
+    "snapshot_id": "2f6fcf71addc43fc9d0691e695d00b0d",
+    "as_on_date": "2026-12-20",
+    "captured_at": "2026-12-20T07:30:00Z",
+    "part_index": 1,
+    "part_count": 1,
+    "records": [
+      {
+        "party": "Example Customer",
+        "bill": "SAL-001",
+        "bill_date": "2026-12-01",
+        "due_date": "2026-12-15",
+        "pending_amount": "12500.50"
+      }
+    ]
+  },
+  "payable": {
+    "entity": "outstandings",
+    "version": 1,
+    "company": "Example Trading Co",
+    "company_guid": "example-tally-company-guid",
+    "side": "payable",
+    "snapshot_id": "2e72a380558a428295c635f1cc57ac39",
+    "as_on_date": "2026-12-20",
+    "captured_at": "2026-12-20T07:30:00Z",
+    "part_index": 1,
+    "part_count": 1,
+    "records": [
+      {
+        "party": "Example Supplier",
+        "bill": "PB-042",
+        "bill_date": "2026-12-05",
+        "pending_amount": "3800.00"
+      }
+    ]
+  }
+}

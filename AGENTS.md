@@ -10,6 +10,8 @@ Apply the relevant sections to standalone React and Next.js projects.
 - Inspect the closest implementation and tests. Follow local conventions and preserve unrelated edits.
 - For new apps, default to strict TypeScript and set up lint, typecheck, test and build scripts.
 
+For bridge ingestion, receiver deployment or database migrations, follow [RFC 0018](docs/rfcs/0018-bridge-ingestion.md) and the [database runbook](supabase/README.md). Run `npm run bridge:test` when changing receiver code or installation.
+
 ## 2. Architecture
 
 - Keep routes focused on composition. Separate business rules, data access and rendering.

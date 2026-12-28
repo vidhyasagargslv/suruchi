@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Ledger history reuses the invoice disclosure and reads item lines on expansion. Age and estimated remaining value are display annotations only.
+
 ## Context and goals
 
 An owner selecting a ranked item or party needs the invoices behind its value. Repeated lines for one item must contribute value without duplicating the invoice.

@@ -29,19 +29,22 @@ export function BalanceFilters({ label, report, filters, change, empty }: Props)
         <div className="tools">
           <Search
             key={reset}
-            label="Search party or bill reference"
+            label={report.ledger ? "Search party or invoice" : "Search party or bill reference"}
             placeholder={"Search " + label.toLowerCase() + "s"}
             value={filters.search}
             onChange={(search) => change({ search })}
           />
           <Dropdown
-            label="Due status"
+            label={report.ledger ? "Ledger filter" : "Due status"}
             value={filters.age}
             onChange={(age) => change({ age })}
             options={ageKeys
-              .filter(
-                (key) => key !== "unknown" || Number(totals.unknownDue) || filters.age === "unknown",
+              .filter((key) =>
+                report.ledger
+                  ? !["week", "later", "1-30"].includes(key)
+                  : !["zero", "opposite", "all-ledgers"].includes(key),
               )
+              .filter((key) => key !== "unknown" || Number(totals.unknownDue) || filters.age === "unknown")
               .map((value) => ({ value, label: ages[value] }))}
           />
         </div>
@@ -49,7 +52,7 @@ export function BalanceFilters({ label, report, filters, change, empty }: Props)
       {empty && (
         <ReportEmpty
           icon="search"
-          title="No matching bills"
+          title={report.ledger ? "No matching ledgers" : "No matching bills"}
           action={
             <button
               type="button"
@@ -63,7 +66,9 @@ export function BalanceFilters({ label, report, filters, change, empty }: Props)
             </button>
           }
         >
-          {balanceHint(filters.age, filters.search, report.side)}
+          {report.ledger
+            ? "Try a different name, invoice or balance filter."
+            : balanceHint(filters.age, filters.search, report.side)}
         </ReportEmpty>
       )}
     </>

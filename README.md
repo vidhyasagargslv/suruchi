@@ -11,6 +11,10 @@ Start with the [application architecture](docs/architecture.md) for the system d
 - [Data platform](docs/rfcs/0007-data-platform.md) explains the bridge schema and migration dependencies.
 - [RFC template](docs/rfcs/template.md) and [maintenance guide](docs/README.md#maintaining-an-rfc) describe how to document changes.
 
+For new EXE endpoints and schema changes, follow [RFC 0018](docs/rfcs/0018-bridge-ingestion.md). For a fresh client project, use [Client installation](supabase/README.md#client-installation).
+
+The default dashboard requires [ledger rollout](supabase/README.md#ledger-rollout). For the legacy bill-wise screens, set `NEXT_PUBLIC_BILL_OUTSTANDINGS=true` before building.
+
 ## Run locally
 
 Use Node.js 22.13 or newer and npm. Configure [Supabase](#supabase) before starting the development server.

@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Ledger detail keys include the current snapshot and latest invoice receipt timestamp. The initial side request still seeds only the list.
+
 ## Context and goals
 
 Direct visits should deliver useful report HTML. Repeat visits should reuse account-specific results and avoid polling when the page is hidden or the window loses focus.

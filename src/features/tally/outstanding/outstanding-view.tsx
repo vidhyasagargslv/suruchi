@@ -41,9 +41,14 @@ export function OutstandingReportView({
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  const state = balanceState(report);
+  const state =
+    report.ledger && status.hasSnapshot
+      ? report.totalParties
+        ? "available"
+        : "filtered"
+      : balanceState(report);
   const empty = state === "filtered" && !pending;
-  const party = !empty && parties.length ? filters.party ?? parties[0].key : null;
+  const party = !empty && parties.length ? (filters.party ?? parties[0].key) : null;
   const selected = parties.find((p) => p.key === party);
   const stale = olderThanDay(status.capturedAt, checkedAt) && (
     <small className="red snapshot-warning">This Tally snapshot is more than 24 hours old.</small>
@@ -65,8 +70,16 @@ export function OutstandingReportView({
   ) : null;
   if (state === "missing") {
     return (
-      <ReportEmpty title={pay ? "Payables not synced yet" : "Receivables not synced yet"}>
-        Balances will appear after the first outstanding report arrives from Tally.
+      <ReportEmpty
+        title={
+          report.ledger
+            ? "Awaiting ledger sync"
+            : pay
+              ? "Payables not synced yet"
+              : "Receivables not synced yet"
+        }
+      >
+        Balances will appear after the first complete snapshot arrives from Tally.
       </ReportEmpty>
     );
   }
@@ -80,7 +93,12 @@ export function OutstandingReportView({
   }
   return (
     <section>
-      <BalanceSummary label={label} report={report} age={filters.age} onAgeChange={(age) => change({ age })} />
+      <BalanceSummary
+        label={label}
+        report={report}
+        age={filters.age}
+        onAgeChange={(age) => change({ age })}
+      />
       <div className={empty ? "lower no-results" : "lower"} id="balances">
         <div>
           <BalanceFilters label={label} report={report} filters={filters} change={change} empty={empty} />
@@ -88,11 +106,19 @@ export function OutstandingReportView({
             stale
           ) : (
             <>
-              <BalanceTable label={label} report={report} filters={filters} change={change} party={party} pending={pending} />
+              <BalanceTable
+                label={label}
+                report={report}
+                filters={filters}
+                change={change}
+                party={party}
+                pending={pending}
+              />
               {!pending && <MoreRows query={continuation} />}
               {!pending && (
                 <div className="foot">
-                  {filtered.billCount} open bills · <Amount>{amount(filtered.amount)}</Amount> total
+                  {filtered.billCount} {report.ledger ? "invoices" : "open bills"} ·{" "}
+                  <Amount>{amount(filtered.amount)}</Amount> {report.ledger ? "due" : "total"}
                   {stale}
                 </div>
               )}
@@ -101,7 +127,11 @@ export function OutstandingReportView({
         </div>
         {!detail ? null : mobile ? (
           filters.party && (
-            <Modal sheet title="Bill details" onClose={() => change({ party: null })}>
+            <Modal
+              sheet
+              title={report.ledger ? "Invoice history" : "Bill details"}
+              onClose={() => change({ party: null })}
+            >
               {detail}
             </Modal>
           )
@@ -110,9 +140,14 @@ export function OutstandingReportView({
             <div className="line">
               <div className="flex">
                 <Icon name="file" />
-                <h3>Bill details</h3>
+                <h3>{report.ledger ? "Invoice history" : "Bill details"}</h3>
               </div>
-              {selected && <span className="mut">{selected.billCount} open</span>}
+              {selected && (
+                <span className="mut">
+                  {selected.billCount}{" "}
+                  {report.ledger ? (selected.billCount === 1 ? "invoice" : "invoices") : "open"}
+                </span>
+              )}
             </div>
             {detail}
           </div>

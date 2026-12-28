@@ -1,3 +1,4 @@
+import { reportSlug } from "./ledger-mode.ts";
 import { isReportPayload } from "./report-payload.ts";
 import type { ReportData, ReportKind } from "./contracts.ts";
 export class ReportRequestError extends Error {
@@ -25,7 +26,7 @@ export async function postReport(report: ReportKind, parameters: object, signal:
   // cancel before dispatch. In-flight reads still use the query signal.
   await Promise.resolve();
   signal.throwIfAborted();
-  const res = await fetch(`/api/dashboard/${report}`, {
+  const res = await fetch(`/api/dashboard/${reportSlug(report)}`, {
     method: "POST",
     cache: "no-store",
     credentials: "same-origin",

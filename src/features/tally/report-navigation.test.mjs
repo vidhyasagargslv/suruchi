@@ -1,3 +1,4 @@
+import { ledgerMode, reportSlug } from "./ledger-mode.ts";
 import { invoices } from "./report-fixtures.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -7,9 +8,10 @@ import { readReport } from "./read-report.ts";
 import { reportFreshMs, reportKey } from "./report-cache.ts";
 
 test("history selects only supported report routes", () => {
+  assert.equal(reportScreen(ledgerMode ? "/dashboard/receivables" : "/dashboard/customer-ledger"), null);
   assert.equal(reportScreen("/dashboard"), "overview");
   for (const kind of ["receivables", "payables", "sales", "purchases"]) {
-    assert.equal(reportScreen("/dashboard/" + kind), kind);
+    assert.equal(reportScreen("/dashboard/" + reportSlug(kind)), kind);
   }
   for (const path of ["/sales", "/dashboard/invoice", "/dashboard/sales/extra"]) {
     assert.equal(reportScreen(path), null);

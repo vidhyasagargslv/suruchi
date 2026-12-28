@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · The default balance POST slugs are customer-ledger and supplier-ledger. Inactive slugs return 404. The ledger RPC also serves overview and sidebar requests.
+
 ## Context and goals
 
 Interactive filters, paging and drill-down need an authenticated read API with bounded input, predictable errors and no financial data in HTTP caches.

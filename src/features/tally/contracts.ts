@@ -5,7 +5,7 @@ export const periods = [7, 30, 90] as const;
 export type Period = (typeof periods)[number];
 export type InvoiceEntity = "sales_invoice" | "purchase_invoice";
 export type Side = "receivable" | "payable";
-export const ages = ["all", "overdue", "week", "later", "current", "1-30", "31-60", "61-90", "91+", "unknown"] as const;
+export const ages = ["all", "overdue", "week", "later", "current", "1-30", "31-60", "61-90", "91+", "unknown", "zero", "opposite", "all-ledgers"] as const;
 export type Age = (typeof ages)[number];
 export type BalanceSort = "outstanding" | "overdue" | "party";
 export type RankBy = "party" | "item";
@@ -19,19 +19,23 @@ export interface OutstandingFilter {
 export interface InvoiceRequest { entity: InvoiceEntity; id: string }
 
 export interface SnapshotStatus {
+  invoiceVersion?: string | null;
   hasSnapshot: boolean; asOfDate: string | null;
   capturedAt: string | null; activatedAt: string | null;
 }
 export interface BalanceTotals {
+  opposite?: Decimal;
   amount: Decimal; overdue: Decimal; dueSoon: Decimal; dueLater: Decimal; unknownDue: Decimal;
   billCount: number; partyCount: number;
 }
-export interface BalanceParty { key: string; name: string; pending: Decimal; overdue: Decimal; billCount: number }
+export interface BalanceParty { closing?: Decimal; direction?: "Dr" | "Cr" | "Zero"; unclassified?: Decimal; key: string; name: string; pending: Decimal; overdue: Decimal; billCount: number }
 export interface BillRow {
+  id?: string; gross?: Decimal; age?: number; entity?: InvoiceEntity;
   key: string; reference: string; date: string | null; dueDate: string | null;
   pending: Decimal; daysPastDue: number | null;
 }
 export interface OutstandingReport {
+  ledger?: boolean;
   side: Side; currency: string; status: SnapshotStatus; totals: BalanceTotals;
   buckets: { key: Exclude<Age, "all" | "overdue" | "week" | "later">; amount: Decimal }[];
   parties: BalanceParty[]; totalParties: number; pageSize: number; filtered: BalanceTotals;

@@ -36,9 +36,9 @@ export function BalanceTable({ label, report, filters, change, party, pending }:
     <div className="list">
       <div className="head row">
         <span>{sort("party", label)}</span>
-        <span>Bills</span>
-        {sort("outstanding", "Outstanding")}
-        {sort("overdue", "Overdue")}
+        <span>{report.ledger ? "Invoices" : "Bills"}</span>
+        {sort("outstanding", report.ledger ? "Closing balance" : "Outstanding")}
+        {sort("overdue", report.ledger ? "Est. overdue" : "Overdue")}
         <span />
       </div>
       {pending ? (
@@ -58,8 +58,16 @@ export function BalanceTable({ label, report, filters, change, party, pending }:
               </span>
             </span>
             <span>{p.billCount}</span>
-            <Amount as="b">{amount(p.pending)}</Amount>
-            <OverdueStatus value={p.overdue} currency={report.currency} variant="badge" />
+            <Amount as="b">
+              {amount(p.closing ?? p.pending) +
+                (p.direction && p.direction !== "Zero" ? " " + p.direction : "")}
+            </Amount>
+            <OverdueStatus
+              unknown={!!Number(p.unclassified)}
+              value={p.overdue}
+              currency={report.currency}
+              variant="badge"
+            />
             <Icon name="next" />
           </button>
         ))

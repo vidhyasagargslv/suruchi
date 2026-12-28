@@ -18,7 +18,7 @@ export function requireBalance(condition: boolean): asserts condition {
 export function checkSnapshot(first: OutstandingReport, page: OutstandingReport) {
   const a = first.status, b = page.status;
   requireBalance(a.hasSnapshot && b.hasSnapshot && !!a.capturedAt && !!a.asOfDate && !!a.activatedAt &&
-    a.asOfDate === b.asOfDate && a.capturedAt === b.capturedAt && a.activatedAt === b.activatedAt &&
+    a.invoiceVersion === b.invoiceVersion && a.asOfDate === b.asOfDate && a.capturedAt === b.capturedAt && a.activatedAt === b.activatedAt &&
     first.side === page.side && first.currency === page.currency && first.pageSize === page.pageSize &&
     first.totalParties === page.totalParties && first.filtered.billCount === page.filtered.billCount &&
     first.filtered.amount === page.filtered.amount && first.filtered.overdue === page.filtered.overdue);

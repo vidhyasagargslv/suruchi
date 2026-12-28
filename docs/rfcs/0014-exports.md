@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) · [Architecture](../architecture.md) · **Status** Implemented
 
+**[Ledger mode](0019-party-ledgers.md)** · Ledger exports reconcile party totals and invoice versions. Drafts use the dated balance without asserting which invoice is unpaid.
+
 ## Context and goals
 
 Exports should include every matching record even when the UI has loaded one page. Drafts should describe exactly the selected party's matching bills and remain under the user's control.

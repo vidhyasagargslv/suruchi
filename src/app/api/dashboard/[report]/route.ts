@@ -1,3 +1,4 @@
+import {resolveSlug} from "@/features/tally/ledger-mode";
 import { NextResponse, type NextRequest } from "next/server";
 import { getReportingSession } from "@/lib/auth/reporting-access";
 import { fetchReportingRpc } from "@/lib/auth/reporting-rpc";
@@ -13,7 +14,7 @@ const headers = { "Cache-Control": "private, no-store" };
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers });
 
 export async function POST(request: NextRequest, context: { params: Promise<{ report: string }> }) {
-  const { report } = await context.params;
+  const report = resolveSlug((await context.params).report);
   if (!isReportKind(report)) return reply({ error: "Report not found." }, 404);
   if (!allowsReportOrigin(request.headers.get("origin"), request.headers.get("sec-fetch-site"),
     request.headers.get("host"), request.nextUrl.host)) {
